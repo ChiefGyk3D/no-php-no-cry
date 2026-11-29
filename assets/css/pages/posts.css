@@ -241,8 +241,8 @@
 
 /* Tables in post content (issue 456): one calm treatment, tokens only. The header
  * row is set apart by weight and a thin amber rule; rows are split by a graphite
- * hairline; no fill, no stripes, no frame. Cells wrap (long code spans break
- * anywhere), so the table fits a 320 px viewport without scrolling. */
+ * hairline; no fill, no stripes, no frame. Cells wrap at word breaks (inline code
+ * already breaks anywhere), so the table fits a 320 px viewport without scrolling. */
 .post-body table {
   width: 100%;
   margin: var(--space-5) 0;
@@ -253,8 +253,8 @@
 .post-body td {
   padding: 0.6rem 0.9rem;
   text-align: left;
-  vertical-align: top;
-  overflow-wrap: anywhere;
+  vertical-align: middle;
+  overflow-wrap: break-word;
   border-bottom: var(--rule-width) solid var(--frame-mid);
 }
 
