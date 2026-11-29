@@ -7,6 +7,8 @@ slug: "i-benchmarked-local-llms-then-tested-what-they-would-obey"
 categories: ["Security"]
 tags: ["local-llms", "homelab", "security", "benchmarking"]
 syndicate: false
+image: "featured.webp"
+imageAlt: "A graphics card on a dark surface behind two thin amber panels, with angular fragments stopped at the panels and a few passing through."
 ---
 
 The 4B model I’d pick for everyday triage followed adaptive instructions embedded in the text it was supposed to classify in about 71 to 84 percent of cases with defenses off. That same model got 95 percent on my closed-label triage test, was 100 percent label-correct, and ran at about 75 tokens per second on an 8 GB laptop GPU. I’d still use it for triage. What I’d give it permission to do is a different question.
@@ -81,3 +83,5 @@ These results apply to the fixtures, models, hardware, and interfaces I tested. 
 ## The harness
 
 I released [`fml-local-models`](https://github.com/ChiefGyk3D/fml-local-models) (Fit, Measure, Leak) under GPL-3.0 with synthetic fixtures. The release contains the harness and fixtures, and excludes measured results and private payloads. My public sister project, SHIT (Strategic Herding of IT Tasks), will call it as a separate program. If you want to see how the model you already run handles the text you plan to hand it, that's where I'd start.
+
+*The header image was generated with AI.*
