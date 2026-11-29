@@ -1,7 +1,7 @@
 ---
 title: "I Benchmarked Local LLMs, Then Tested What They Would Obey"
 date: 2026-11-28T23:16:06-05:00
-draft: true
+draft: false
 description: "I tested what fits and runs well on two consumer GPUs, then what those local models obey when they read hostile text, and what a checker costs."
 slug: "i-benchmarked-local-llms-then-tested-what-they-would-obey"
 categories: ["Security"]
