@@ -238,3 +238,47 @@
   background: var(--surface);
   border-radius: var(--radius);
 }
+
+/* Tables in post content (issue 456): one calm treatment, tokens only. The header
+ * row is set apart by weight and a thin amber rule; rows are split by a graphite
+ * hairline; no fill, no stripes, no frame. Cells wrap (long code spans break
+ * anywhere), so the table fits a 320 px viewport without scrolling. */
+.post-body table {
+  width: 100%;
+  margin: var(--space-5) 0;
+  border-collapse: collapse;
+}
+
+.post-body th,
+.post-body td {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-bottom: var(--rule-width) solid var(--frame-mid);
+}
+
+.post-body thead th {
+  font-weight: 600;
+  color: var(--text);
+  border-bottom: var(--rule-width) solid var(--accent);
+}
+
+.post-body tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (forced-colors: active) {
+  .post-body th,
+  .post-body td {
+    border-bottom-color: CanvasText;
+  }
+}
+
+@media print {
+  .post-body th,
+  .post-body td {
+    background: none;
+    border-bottom-color: CanvasText;
+  }
+}
