@@ -257,7 +257,7 @@ jobs:
       # selects the two. Least privilege is the config itself, a dedicated CI
       # config that holds only these two values (docs/deploy.md).
       - name: Fetch Cloudflare credentials from Doppler
-        uses: ChiefGyk3D/git-your-ship-together/.github/actions/doppler-secrets@9e0d7b2e7e8530e2b1bb200ecb4fbf6de021881f # v1.38.0
+        uses: ChiefGyk3D/git-your-ship-together/.github/actions/doppler-secrets@5c1a813d8ad21adf845d221c59d17ce9406d5e53 # v1.41.0
         with:
           project: ${{ vars.DOPPLER_PROJECT }}
           config: ${{ vars.DOPPLER_CONFIG }}
