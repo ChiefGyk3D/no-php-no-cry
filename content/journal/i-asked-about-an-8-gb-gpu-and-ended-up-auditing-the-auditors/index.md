@@ -1,7 +1,7 @@
 ---
 title: "I Asked About an 8 GB GPU and Ended Up Auditing the Auditors"
 date: 2026-11-28T23:16:06-05:00
-draft: false
+draft: true
 description: "A question about an 8 GB laptop GPU turned into a day of agents, reviews, and a green test I could not trust."
 slug: "i-asked-about-an-8-gb-gpu-and-ended-up-auditing-the-auditors"
 categories: ["Journal"]
