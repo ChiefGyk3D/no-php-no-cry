@@ -251,7 +251,7 @@
 
 .post-body th,
 .post-body td {
-  padding: 0.6rem 0.9rem;
+  padding: var(--space-3) var(--space-4);
   text-align: left;
   vertical-align: middle;
   overflow-wrap: break-word;
@@ -270,15 +270,21 @@
 
 @media (forced-colors: active) {
   .post-body th,
-  .post-body td {
+  .post-body td,
+  .post-body thead th {
     border-bottom-color: CanvasText;
   }
 }
 
 @media print {
   .post-body th,
-  .post-body td {
+  .post-body td,
+  .post-body thead th {
     background: none;
     border-bottom-color: CanvasText;
+  }
+
+  .post-body thead th {
+    color: CanvasText;
   }
 }
