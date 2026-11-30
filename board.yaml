@@ -78,6 +78,7 @@ fields:
       - {name: Deploy, color: ORANGE, description: "Epic #10"}
       - {name: Syndication, color: PURPLE, description: "Epic #11"}
       - {name: Hardening, color: RED, description: "Epic #27"}
+      - {name: Blog and content, color: GREEN, description: "Epic #468"}
   - {name: Decision, type: text}
   - name: Priority
     type: single_select
