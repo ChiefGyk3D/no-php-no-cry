@@ -83,7 +83,7 @@ ABOUT_POINTER = "Email, Discord, and Matrix are on the contact page."
 CONTACT_INTRO = "Use this email for business and personal business, not general correspondence. Use Discord or Matrix for community and personal messages."
 CONTACT_GENERAL = ("Use Discord or Matrix for general correspondence. They are bridged, so you can read chats "
                    "from the other side in most rooms unless there is an issue with a bridge.")
-CONTACT_BUSINESS = "Use this email for sponsors, conferences, speaking, and employment opportunities. Personal messages may not get a reply and belong on Discord or Matrix."
+CONTACT_BUSINESS = "Use this email for sponsors, conferences, speaking, and personal employment opportunities. Personal messages may not get a reply and belong on Discord or Matrix."
 SPEAKING = ("In 2026, I spoke at BSides Dayton and COISSA. I also volunteer with the "
             "Call Center Village.")
 CONTACT_SOON = "The address will be listed here soon."
@@ -896,7 +896,7 @@ PYEOF
     build_contact_case email-and-url "chief@chiefgyk3d.com" "" "$KEYURL" incomplete
     build_contact_case both "chief@chiefgyk3d.com" "$FP" "$KEYURL" complete
     # The checker bites: an address injected into an incomplete page is rejected.
-    python3 -I -c 'import sys; s = open(sys.argv[1], encoding="utf-8").read(); a = "Use this email for sponsors, conferences, speaking, and employment opportunities. Personal messages may not get a reply and belong on Discord or Matrix."; assert a in s; open(sys.argv[2], "w", encoding="utf-8").write(s.replace(a, "Use this email for <a href=mailto:chief@chiefgyk3d.com>sponsors</a>, conferences, speaking, and employment opportunities. Personal messages may not get a reply and belong on Discord or Matrix.", 1))' "$work/contact-public-email-only/contact/index.html" "$work/about-mail.html"
+    python3 -I -c 'import sys; s = open(sys.argv[1], encoding="utf-8").read(); a = "Use this email for sponsors, conferences, speaking, and personal employment opportunities. Personal messages may not get a reply and belong on Discord or Matrix."; assert a in s; open(sys.argv[2], "w", encoding="utf-8").write(s.replace(a, "Use this email for <a href=mailto:chief@chiefgyk3d.com>sponsors</a>, conferences, speaking, and personal employment opportunities. Personal messages may not get a reply and belong on Discord or Matrix.", 1))' "$work/contact-public-email-only/contact/index.html" "$work/about-mail.html"
     if ABOUT_DATA="$work/contact-email-only/data/about.yaml" python3 -I "$asserter" contact "$work/about-mail.html" >/dev/null 2>&1; then
         fail "guard: a Contact page linking an email with an incomplete config passed"
     else
