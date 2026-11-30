@@ -53,8 +53,9 @@ LLMS_HEADING = "## Work with me"
 LLMS_NOTE = "My advisory firm provides hands-on security assessments, AI security reviews, and virtual CISO and CIO guidance."
 # The Contact page notice (owner-approved wording; LINK_TEXT is replaced by the link).
 CONTACT_NOTICE = ("If you're looking to hire me for consulting or advisory work, please head to LINK_TEXT "
-                  "so your request reaches Renegade Penguin LLC. This page and email address are for "
-                  "content, community, and personal messages.")
+                  "so your request reaches Renegade Penguin LLC. This email is for sponsors, conferences, "
+                  "speaking, and employment opportunities. Personal questions sent here most "
+                  "likely will not get a reply; use Discord or Matrix.")
 CONTACT_LINK_TEXT = "renegadepenguinllc.com"
 CREDIT_TEXT = re.compile("^\N{COPYRIGHT SIGN} \\d{4} Renegade Penguin LLC \N{MIDDLE DOT} Powered by No PHP No Cry$")
 # The credit exactly as it ships today (minified), for the empty-param check.
