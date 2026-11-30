@@ -52,9 +52,9 @@ JOB_TITLE = "Founder, Renegade Penguin LLC"
 LLMS_HEADING = "## Work with me"
 LLMS_NOTE = "My advisory firm provides hands-on security assessments, AI security reviews, and virtual CISO and CIO guidance."
 # The Contact page notice (owner-approved wording; LINK_TEXT is replaced by the link).
-CONTACT_NOTICE = ("For consulting or advisory work, go to LINK_TEXT to reach Renegade Penguin LLC. "
-                  "This email is for sponsors, conferences, speaking, and jobs. "
-                  "Personal questions likely won't get a reply here; use Discord or Matrix.")
+CONTACT_NOTICE = ("Consulting/advisory: use LINK_TEXT to reach Renegade Penguin LLC. "
+                  "Email: sponsors, conferences, speaking, and personal employment opportunities. "
+                  "Personal questions: likely no reply; use Discord or Matrix.")
 CONTACT_LINK_TEXT = "renegadepenguinllc.com"
 CREDIT_TEXT = re.compile("^\N{COPYRIGHT SIGN} \\d{4} Renegade Penguin LLC \N{MIDDLE DOT} Powered by No PHP No Cry$")
 # The credit exactly as it ships today (minified), for the empty-param check.
@@ -298,7 +298,7 @@ def check_contact(mode, base, root, p):
         if i < 0 or j < 0 or i > j:
             bad.append("contact: the notice must come before the email address")
     else:
-        if notes or links or "contact-notice" in raw or "consulting or advisory work" in raw:
+        if notes or links or "contact-notice" in raw or "Consulting/advisory:" in raw:
             bad.append("contact: notice or link present while the param is empty")
     return bad
 
@@ -409,7 +409,7 @@ if [[ -d "$work/dev" ]]; then
     mut credit-wrong-href 's#(<p class="?credit"?>[^<]*<a href="?)https://staging\.example/#\1https://staging.example/x/#g'
     mut worksfor-wrong-id 's#/\#organization"#/\#org"#g'
     mut no-jobtitle 's#"jobTitle":"[^"]*",?##g'
-    mut notice-edited-words 's#consulting or advisory work#consulting or advisory jobs#g'
+    mut notice-edited-words 's#personal employment opportunities#jobs#g'
     mut notice-link-missing 's#(<p class="?contact-notice"?>[^<]*)<a href="?https://staging\.example/"? rel="?noopener"?>[^<]*<span[^>]*>[^<]*</span></a>#\1apex#g'
     mut notice-other-host 's#(<p class="?contact-notice"?>[^<]*)<a href="?https://staging\.example/"?#\1<a href=https://evil.example/#g'
     mut no-llms-heading 's#^\#\# Work with me$#\#\# Other#'

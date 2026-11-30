@@ -59,7 +59,7 @@ WANT = {
     ),
     "contact/index.html": (
         "Contact ChiefGyk3D: Email, Discord, Matrix" + SUFFIX,
-        "Contact ChiefGyk3D about sponsors, conferences, speaking, or employment opportunities. Use Discord or Matrix for community and personal messages.",
+        "Contact ChiefGyk3D about sponsors, conferences, speaking, or personal employment opportunities. Use Discord or Matrix for community and personal messages.",
     ),
     "journal/index.html": (
         "ChiefGyk3D's Technical Journal Index Page" + SUFFIX,
