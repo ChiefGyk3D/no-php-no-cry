@@ -42,7 +42,7 @@ Enforced by `scripts/check-budget.py` (static, no browser). The limits:
 | Page HTML | 17 KB gzip |
 | Any image a page loads | 120 KB |
 | Any image file in the build | 300 KB |
-| A page, cold transfer | 150 KB |
+| A page, cold transfer | 150 KB; 170 KB for `/posts/index.html` because every post adds a card and thumbnails to that one index page, pending pagination tracked in a follow-up issue |
 | A post without its body images | 128 KB |
 
 The full table, today's measurements and the fixed weight every post pays are in

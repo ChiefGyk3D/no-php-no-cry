@@ -81,6 +81,32 @@ mutate page-over-total page-total 'head -c 100000 /dev/urandom > brand/pic.webp;
 mutate post-text-heavy post-no-images 'head -c 28000 /dev/urandom > fonts/j.woff2; head -c 29000 /dev/urandom > fonts/k.woff2; head -c 75000 /dev/urandom > brand/x.bin; printf "%s" "body{background:url(../brand/x.bin)}@font-face{src:url(../fonts/j.woff2)}@font-face{src:url(../fonts/k.woff2)}" > css/site.css'
 mutate missing-file missing-asset 'rm brand/pic.webp'
 
+# The Posts index alone has a 170 KB page-total allowance. Its growing list of
+# cards and thumbnails needs the exception until pagination is implemented.
+posts_160="$work/posts-160"
+make_site "$posts_160"
+mkdir -p "$posts_160/posts"
+head -c 100000 /dev/urandom >"$posts_160/brand/posts-a.webp"
+head -c 63700 /dev/urandom >"$posts_160/brand/posts-b.webp"
+printf '%s' '<!doctype html><title>posts</title><img src=/brand/posts-a.webp><img src=/brand/posts-b.webp>' >"$posts_160/posts/index.html"
+if python3 -I "$root/scripts/check-budget.py" "$posts_160" >"$work/posts-160.out" 2>&1; then
+    pass "Posts index at 160 KB passes"
+else
+    fail "Posts index at 160 KB failed: $(cat "$work/posts-160.out")"
+fi
+
+posts_171="$work/posts-171"
+cp -r "$posts_160" "$posts_171"
+head -c 74964 /dev/urandom >"$posts_171/brand/posts-b.webp"
+expect_fail "Posts index at 171 KB" page-total "$posts_171"
+
+other_154="$work/other-154"
+make_site "$other_154"
+head -c 100000 /dev/urandom >"$other_154/brand/other-a.webp"
+head -c 57600 /dev/urandom >"$other_154/brand/other-b.webp"
+printf '%s' '<!doctype html><title>other</title><img src=/brand/other-a.webp><img src=/brand/other-b.webp>' >"$other_154/index.html"
+expect_fail "another page at 154 KB" page-total "$other_154"
+
 # The pinned copy script is allowed, on the support page only.
 ok_copy="$work/ok-copy"
 cp -r "$good" "$ok_copy"
