@@ -1,7 +1,7 @@
 ---
 title: "Nine Workstreams, One Day of Review"
 date: 2026-12-02T09:00:00-05:00
-draft: true
+draft: false
 description: "December 1 covered bounded session parsing, safer recovery, quota accounting, documentation splits and another round of guard hardening across nine projects. This is the complete record of what merged."
 slug: "nine-workstreams-one-day-of-review"
 categories: ["Journal"]

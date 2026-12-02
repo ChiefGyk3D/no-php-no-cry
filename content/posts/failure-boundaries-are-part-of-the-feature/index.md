@@ -1,7 +1,7 @@
 ---
 title: "Failure Boundaries Are Part of the Feature"
 date: 2026-12-02T09:00:00-05:00
-draft: true
+draft: false
 description: "Across nine projects, I found the same failure: retries, recovery, reads, and installers are unsafe when their boundaries stay implied."
 slug: "failure-boundaries-are-part-of-the-feature"
 categories: ["Open Source"]
