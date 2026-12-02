@@ -44,9 +44,10 @@ check_llms() {
     for h in "## Sections" "## Latest posts" "## Feeds" "## Find me online" "## Support"; do
         grep -qxF "$h" "$f" || echo "no section: $h"
     done
-    for path in posts journal social support products about resume privacy posts/stream-daemon-the-secure-open-source-stream-automation-engine-for-modern-creators; do
+    for path in posts journal social support products about resume privacy; do
         grep -qE "\]\(https://[^/)]+/${path}/\)" "$f" || echo "no link to /${path}/"
     done
+    grep -qE '\]\(https://[^/)]+/posts/[^/)]+/\)' "$f" || echo "no post detail link under Latest posts"
     # Every https URL in the data files must be listed (kind: cryptocurrency has none).
     while IFS= read -r url; do
         [[ -n "$url" ]] || continue
@@ -107,6 +108,7 @@ guard() { # guard <label> <sed-expr>
 guard "no H1" '1s/^# /x /'
 guard "no summary" 's/^> /x /'
 guard "dropped posts link" 's#\]\(https://[^/)]+/posts/\)#](x)#'
+guard "dropped post detail links" 's#\]\(https://[^/)]+/posts/[^/)]+/\)#](x)#'
 guard "dropped data link" 's#\]\(https://github\.com/ChiefGyk3D\)#](x)#'
 guard "http link" 's#\(https://github#(http://github#'
 # One planted address per coin, taken from data/support.yaml, so every coin is caught.

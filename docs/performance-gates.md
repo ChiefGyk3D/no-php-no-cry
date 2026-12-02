@@ -29,7 +29,7 @@ largest candidate of an `<img srcset>`.
 | `html-size` | 17 KB gzip per page | 4.2 KB | brief: home page HTML |
 | `image-size` | 120 KB per image an `<img>` loads | 20.7 KB | brief |
 | `image-file-size` | 300 KB per image file anywhere in the build | 267 KB (Open Graph card, never loaded by a page) | local limit |
-| `page-total` | 150 KB cold transfer per page | 82.1 KB (Home, the largest) | brief: home page |
+| `page-total` | 150 KB cold transfer per page; 170 KB for `/posts/index.html` because every post adds a card and thumbnails to that one index page, pending pagination tracked in a follow-up issue | 82.1 KB (Home, the largest) | brief: home page |
 | `post-no-images` | 128 KB for a post page without its body images | 61.0 KB for the sample post; 61.8 to 64.1 KB for four real batch-1 posts (see the fixed weight below) | brief |
 | `missing-asset`, `no-pages` | every referenced file exists; there are pages | | |
 
