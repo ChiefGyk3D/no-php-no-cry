@@ -121,6 +121,8 @@ rules:
     closed: Done
     merged: Done
   done_date_field: Done on
+  tracking:
+    effort_field: Size
   new_item_defaults:
     Priority: P2 later
 agents:
