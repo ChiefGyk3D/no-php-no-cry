@@ -147,4 +147,4 @@ I have been using this for days now, closing the laptop to go to and from work, 
 
 And actual distribution testing is still limited to Parrot OS. I expect the tool to work on most or all Debian-based distributions, but I have not tested those systems.
 
-The GPS is separate hardware from the cellular modem. It is a u-blox GNSS receiver in the laptop, connected over USB as `1546:01a9` and read through gpsd at `/dev/gps0`, and it is way more accurate than the alternatives. When I start wardriving, I plan to use the two together: the GPS to properly plot Wi-Fi and Bluetooth, and the cellular modem to keep the laptop online. The full GPS setup is its own writeup and is coming later.
+The GPS is separate hardware from the cellular modem. It is a u-blox GNSS receiver in the laptop, connected over USB as `1546:01a9` and read through gpsd at `/dev/gps0`, and it is way more accurate than the alternatives. When I start wardriving, I plan to use the two together: the GPS to properly plot Wi-Fi and Bluetooth, and the cellular modem to keep the laptop online.
