@@ -121,6 +121,11 @@ rules:
     closed: Done
     merged: Done
   done_date_field: Done on
+  tracking:
+    effort_field: Size
+    effort_exempt_closed: true
+    effort_exempt_kinds:
+      - Epic
   new_item_defaults:
     Priority: P2 later
 agents:
