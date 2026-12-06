@@ -141,8 +141,6 @@ With the shoulder strap, hot-swappable batteries, cellular uplink and true GPS, 
 
 ## Still open
 
-The tray’s new privileged helper is merged but is not installed on this laptop yet, so the older helper remains installed.
-
 Two Low tray findings and one Low quectel-usbnet finding are tracked. There are no open Critical, High or Medium findings from the final tray scan.
 
 I have been using this for days now, closing the laptop to go to and from work, and cell just works about 30 seconds after waking it up.
