@@ -53,6 +53,6 @@ I also regenerated and committed a drifted lock file and inventory document for 
 
 Another handoff covers problems in my agent and review tooling, including a merge tool that refuses one repository’s workflow file and permission preconditions that fail one at a time.
 
-The tray helper is merged but not installed on this laptop, so the older helper remains. Two Low tray items and one Low quectel-usbnet item are tracked.
+The tray helper is merged and installed on this laptop. Two Low tray items and one Low quectel-usbnet item are tracked.
 
 And I have been using this for days now, closing the lid to go to and from work, and cell just works about 30 seconds after waking. All development and testing has been on Parrot OS. I expect it to work on most Debian-based distributions, but I have not tested that claim.
