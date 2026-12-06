@@ -129,7 +129,7 @@ if fails:
 print("ok: home title, seven inner titles and descriptions: exact, suffixed once, unique, clean")
 PY
 
-# The journal entries (issue 316, plus the QCC lessons entry, issue 389, the link-priority entry, issue 426, the 124 pull requests entry, issue 460, and the one-day review entry, issue 470): all eighteen are published, the synthetic
+# The journal entries (issue 316, plus the QCC lessons entry, issue 389, the link-priority entry, issue 426, the 124 pull requests entry, issue 460, the one-day review entry, issue 470, and the modem lid-close entry, issue 478): all nineteen are published, the synthetic
 # sample entry is gone, and nothing in the repository still points at it.
 expected="124-pull-requests-in-one-day-under-gates a-database-rollout-on-a-test-environment a-threat-model-for-a-static-site borders-and-the-brand-look collectors-and-credential-handling contact-form-on-cloudflare-pages i-asked-about-an-8-gb-gpu-and-ended-up-auditing-the-auditors lessons-from-the-qcc-badge-post link-priority-manager-and-network-repair nine-workstreams-one-day-of-review privacy-engineering-for-analytics prox-and-recreation-dress-rehearsal running-a-fleet-of-ai-agents running-key-rotation-through-doppler shipping-reach-around-while-moving-machines support-share-and-post-layouts the-modem-finally-survived-sleep what-i-measured-before-i-cut-the-prompt work-journal-2026-11-27"
 journal_fail=0
@@ -158,4 +158,4 @@ if git -C "$root" grep -n -I -e 'sample-entry' -e 'Sample journal entry' -- . ':
     journal_fail=1
 fi
 [[ "$journal_fail" -eq 0 ]] || exit 1
-echo "ok: eighteen journal entries and the announcement are published, no sample entry remains"
+echo "ok: nineteen journal entries and the announcement are published, no sample entry remains"
