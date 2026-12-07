@@ -21,13 +21,19 @@
 # page and scripts/test-social-products.sh both read this file.
 # Sources: every item comes from the three old affiliate posts (22 amzn.to
 # links, dates 2023-03-13, 2023-04-01, 2023-04-10) and the links page as seen
-# on 2026-10-24, except two sets. The five groups whose names end in "books"
-# (31 Amazon links) were supplied by the site owner on 2026-12-07 (issue #486).
+# on 2026-10-24, except the sets described below. The five groups whose names
+# end in "books" (31 Amazon links) were supplied by the site owner on
+# 2026-12-07 (issue #486).
 # Five Audio items checked 2026-12-07 (Beyerdynamic DT990, DT770, Shure SM7B,
 # RodeCaster Pro II, RodeCaster Pro Duo) were supplied by the owner too (issue
 # #488). Their one-line descriptions were written for this page from the
 # owner's notes, not taken from an old post. The "books" descriptions were
 # written for this page, not taken from an old post.
+# The radio items in the groups "Ham and GMRS radio" and "LoRa mesh radio", and
+# the Shure SM7B description, were supplied by the owner on 2026-12-07 (issue
+# #492). Their descriptions were written for this page from the owner's notes,
+# except hamstudy.org: its description is a plain description of the site and
+# the owner should check it.
 - group: Security hardware
   items:
     - name: YubiKey 5C NFC
@@ -101,7 +107,7 @@
       vendor: Amazon
       program: Amazon Associates
     - name: Shure SM7B
-      line: A microphone.
+      line: The Gold Standard of Microphones.
       url: https://link.amazon/B07G91er5
       checked: 2026-12-07
       vendor: Amazon
@@ -398,6 +404,39 @@
     - name: Physiology
       line: A book on how the body works.
       url: https://link.amazon/B06Be1yf7
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Ham and GMRS radio
+  items:
+    - name: TID Radio H9
+      line: "My go-to daily radio."
+      url: https://link.amazon/B01SOUyah
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: hamstudy.org
+      line: "A site for studying for amateur radio license exams."
+      url: https://hamstudy.org
+      checked: 2026-12-07
+      vendor: Direct
+    - name: TID Radio Bluetooth Microphone for H9
+      line: "A Bluetooth microphone for the TID Radio H9."
+      url: https://link.amazon/B0gAX11Jh
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: LoRa mesh radio
+  items:
+    - name: LilyGo T-Echo Plus
+      line: "My daily carry LoRa device, which works for Meshtastic, MeshCore and Reticulum but one protocol at a time per device, and it needs a 915 MHz antenna in the USA (868 MHz in the EU)."
+      url: https://link.amazon/B0i39wNc6
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: WisMesh Tag Compact
+      line: "Compact enough to fit in a pocket and IP66 rated, and I use these on my dogs when I hike and can see them for miles."
+      url: https://link.amazon/B0fAvaWKb
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
