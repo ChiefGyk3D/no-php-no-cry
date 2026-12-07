@@ -186,7 +186,7 @@
       url: https://app.codecrafters.io/join?via=ChiefGyk3D
       checked: 2026-10-24
       vendor: Direct
-- group: Books: Cybersecurity and hacking
+- group: Cybersecurity and hacking books
   items:
     - name: The Art of Deception
       line: A book on social engineering and how people get tricked.
@@ -236,7 +236,7 @@
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
-- group: Books: Team field manuals
+- group: Team field manual books
   items:
     - name: Red Team Field Manual
       line: A quick reference for red team operations.
@@ -268,7 +268,7 @@
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
-- group: Books: Networking, radio and space
+- group: Networking, radio and space books
   items:
     - name: Practical Packet Analysis
       line: A book on reading network traffic with Wireshark.
@@ -294,7 +294,7 @@
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
-- group: Books: Programming and computing
+- group: Programming and computing books
   items:
     - name: Python Crash Course
       line: A hands-on book for learning Python.
@@ -332,7 +332,7 @@
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
-- group: Books: Science and math
+- group: Science and math books
   items:
     - name: Electricity
       line: A book on how electricity and circuits work.
@@ -376,7 +376,7 @@
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
-- group: Books: Other
+- group: Other books
   items:
     - name: Lean Out
       line: Written by my mentor.
