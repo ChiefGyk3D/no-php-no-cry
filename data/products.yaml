@@ -18,9 +18,12 @@
 # To swap a link later (for example an Amazon link for a direct one), change url
 # and vendor together and update checked. Add, move or rename groups freely: the
 # page and scripts/test-social-products.sh both read this file.
-# Sources: the three old affiliate posts (22 amzn.to links, dates 2023-03-13,
-# 2023-04-01, 2023-04-10) and the links page as seen on 2026-10-24. Nothing here
-# is new.
+# Sources: every group except the six whose names end in "books" comes from the
+# three old affiliate posts (22 amzn.to links, dates 2023-03-13, 2023-04-01,
+# 2023-04-10) and the links page as seen on 2026-10-24. The six "books" groups
+# (31 Amazon links) were supplied by the site owner on 2026-12-07 (issue #486).
+# Their one-line descriptions were written for this page, not taken from an old
+# post.
 - group: Security hardware
   items:
     - name: YubiKey 5C NFC
