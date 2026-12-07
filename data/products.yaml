@@ -3,7 +3,8 @@
 # groups come first, other technology next, creator and social media tools last.
 # Keys per item (all required unless marked optional):
 #   name     product or service name
-#   line     one plain sentence, taken from what the old post or links page said
+#   line     one plain sentence, from the old post or links page, or from the
+#            owner's own notes for items added later
 #   url      https only; the page renders rel="sponsored noopener"
 #   checked  date the item was last seen at its source (YYYY-MM-DD). Kept for
 #            maintenance only: the page does not show it, because no price is
@@ -18,12 +19,15 @@
 # To swap a link later (for example an Amazon link for a direct one), change url
 # and vendor together and update checked. Add, move or rename groups freely: the
 # page and scripts/test-social-products.sh both read this file.
-# Sources: every group except the six whose names end in "books" comes from the
-# three old affiliate posts (22 amzn.to links, dates 2023-03-13, 2023-04-01,
-# 2023-04-10) and the links page as seen on 2026-10-24. The six "books" groups
+# Sources: every item comes from the three old affiliate posts (22 amzn.to
+# links, dates 2023-03-13, 2023-04-01, 2023-04-10) and the links page as seen
+# on 2026-10-24, except two sets. The six groups whose names end in "books"
 # (31 Amazon links) were supplied by the site owner on 2026-12-07 (issue #486).
-# Their one-line descriptions were written for this page, not taken from an old
-# post.
+# Five Audio items checked 2026-12-07 (Beyerdynamic DT990, DT770, Shure SM7B,
+# RodeCaster Pro II, RodeCaster Pro Duo) were supplied by the owner too (issue
+# #488). Their one-line descriptions were written for this page from the
+# owner's notes, not taken from an old post. The "books" descriptions were
+# written for this page, not taken from an old post.
 - group: Security hardware
   items:
     - name: YubiKey 5C NFC
@@ -72,27 +76,9 @@
       checked: 2023-04-01
       vendor: Amazon
       program: Amazon Associates
-    - name: Sahara Gaming Microphone (3.5mm)
-      line: A modular 3.5mm microphone that turns plain headphones into a headset.
-      url: https://amzn.to/3K1j8tu
-      checked: 2023-04-01
-      vendor: Amazon
-      program: Amazon Associates
-    - name: Antlion ModMic (3.5mm)
-      line: The original modular microphone for headphones, and the pricier alternative to the Sahara.
-      url: https://amzn.to/3nu4F1y
-      checked: 2023-04-01
-      vendor: Amazon
-      program: Amazon Associates
     - name: ABLET boom microphone for MiniXLR
       line: Boom mic and cable for MiniXLR headphones like the K240, so there is one cable instead of two.
       url: https://amzn.to/3GbQGUI
-      checked: 2023-04-01
-      vendor: Amazon
-      program: Amazon Associates
-    - name: KINGTOP 3.5mm combo audio adapter
-      line: Merges the headphone and microphone plugs into the single combo port on laptops and consoles.
-      url: https://amzn.to/3Ga4VJs
       checked: 2023-04-01
       vendor: Amazon
       program: Amazon Associates
@@ -100,6 +86,36 @@
       line: Velour pads with memory foam for the K240, nicer over a long day.
       url: https://amzn.to/40xqyMg
       checked: 2023-04-01
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Beyerdynamic DT990
+      line: I use the 250 ohm version, but if you do not have an amp, get the 80 ohm version.
+      url: https://link.amazon/B01xKLgOT
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Beyerdynamic DT770
+      line: Use the 250 ohm version if you have an amp, and the 80 ohm version if you do not.
+      url: https://link.amazon/B0h0XMFyK
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Shure SM7B
+      line: A microphone.
+      url: https://link.amazon/B07G91er5
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: RodeCaster Pro II
+      line: I use this, which works on Linux but needs Windows to take full advantage, and it is excellent for two PC setups because it shares the microphone and speakers.
+      url: https://link.amazon/B03T1yUrS
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: RodeCaster Pro Duo
+      line: A more compact version that came after mine, the Pro II.
+      url: https://link.amazon/B0eWcj9lY
+      checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
 - group: 3D printing and PC repair
