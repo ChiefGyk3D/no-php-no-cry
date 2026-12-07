@@ -69,27 +69,9 @@
       checked: 2023-04-01
       vendor: Amazon
       program: Amazon Associates
-    - name: Sahara Gaming Microphone (3.5mm)
-      line: A modular 3.5mm microphone that turns plain headphones into a headset.
-      url: https://amzn.to/3K1j8tu
-      checked: 2023-04-01
-      vendor: Amazon
-      program: Amazon Associates
-    - name: Antlion ModMic (3.5mm)
-      line: The original modular microphone for headphones, and the pricier alternative to the Sahara.
-      url: https://amzn.to/3nu4F1y
-      checked: 2023-04-01
-      vendor: Amazon
-      program: Amazon Associates
     - name: ABLET boom microphone for MiniXLR
       line: Boom mic and cable for MiniXLR headphones like the K240, so there is one cable instead of two.
       url: https://amzn.to/3GbQGUI
-      checked: 2023-04-01
-      vendor: Amazon
-      program: Amazon Associates
-    - name: KINGTOP 3.5mm combo audio adapter
-      line: Merges the headphone and microphone plugs into the single combo port on laptops and consoles.
-      url: https://amzn.to/3Ga4VJs
       checked: 2023-04-01
       vendor: Amazon
       program: Amazon Associates
@@ -97,6 +79,36 @@
       line: Velour pads with memory foam for the K240, nicer over a long day.
       url: https://amzn.to/40xqyMg
       checked: 2023-04-01
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Beyerdynamic DT990
+      line: I use the 250 ohm version, but if you do not have an amp, get the 80 ohm version.
+      url: https://link.amazon/B01xKLgOT
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Beyerdynamic DT770
+      line: Use the 250 ohm version if you have an amp, and the 80 ohm version if you do not.
+      url: https://link.amazon/B0h0XMFyK
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Shure SM7B
+      line: A microphone.
+      url: https://link.amazon/B07G91er5
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: RodeCaster Pro II
+      line: I use this, which works on Linux but needs Windows to take full advantage, and it is excellent for two PC setups because it shares the microphone and speakers.
+      url: https://link.amazon/B03T1yUrS
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: RodeCaster Pro Duo
+      line: A more compact version that came after mine, the Pro II.
+      url: https://link.amazon/B0eWcj9lY
+      checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
 - group: 3D printing and PC repair
