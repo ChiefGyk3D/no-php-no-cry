@@ -18,9 +18,12 @@
 # To swap a link later (for example an Amazon link for a direct one), change url
 # and vendor together and update checked. Add, move or rename groups freely: the
 # page and scripts/test-social-products.sh both read this file.
-# Sources: the three old affiliate posts (22 amzn.to links, dates 2023-03-13,
-# 2023-04-01, 2023-04-10) and the links page as seen on 2026-10-24. Nothing here
-# is new.
+# Sources: every group except the six whose names end in "books" comes from the
+# three old affiliate posts (22 amzn.to links, dates 2023-03-13, 2023-04-01,
+# 2023-04-10) and the links page as seen on 2026-10-24. The six "books" groups
+# (31 Amazon links) were supplied by the site owner on 2026-12-07 (issue #486).
+# Their one-line descriptions were written for this page, not taken from an old
+# post.
 - group: Security hardware
   items:
     - name: YubiKey 5C NFC
@@ -186,6 +189,204 @@
       url: https://app.codecrafters.io/join?via=ChiefGyk3D
       checked: 2026-10-24
       vendor: Direct
+- group: Cybersecurity and hacking books
+  items:
+    - name: The Art of Deception
+      line: A book on social engineering and how people get tricked.
+      url: https://link.amazon/B08rfSXuV
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Ghost in the Wires
+      line: A hacker's own story of evading capture.
+      url: https://link.amazon/B0iLGJi3j
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Art of Invisibility
+      line: A book on protecting your privacy online.
+      url: https://link.amazon/B0cbw0Psh
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Cuckoo's Egg
+      line: A true story of tracking a hacker through a network.
+      url: https://link.amazon/B02hF8m4d
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Foundations of Cybersecurity
+      line: A book on the basics of cybersecurity.
+      url: https://link.amazon/B0aUVBS7m
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Cybersecurity for Small Networks
+      line: A book on securing home and small-office networks.
+      url: https://link.amazon/B0adQf5MO
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: From Day Zero to Zero Day
+      line: A book on getting started with vulnerability research.
+      url: https://link.amazon/B0jgMIMAF
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Cryptography
+      line: A book on how cryptography works.
+      url: https://link.amazon/B02TzH7WV
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Team field manual books
+  items:
+    - name: Red Team Field Manual
+      line: A quick reference for red team operations.
+      url: https://link.amazon/B0dMgBiGS
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Red Team Field Manual (alternate link)
+      line: A second listing of the red team reference.
+      url: https://link.amazon/B0dEvlzDV
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Blue Team Field Manual
+      line: A quick reference for defenders and incident response.
+      url: https://link.amazon/B09HsiMsW
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Purple Team Field Manual
+      line: A quick reference for red and blue teams working together.
+      url: https://link.amazon/B08XPWJou
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Forensic Team Field Manual
+      line: A quick reference for digital forensics.
+      url: https://link.amazon/B0aI3nfkh
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Networking, radio and space books
+  items:
+    - name: Practical Packet Analysis
+      line: A book on reading network traffic with Wireshark.
+      url: https://link.amazon/B01NfNYgZ
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Wireless Cookbook
+      line: A book on wireless networking and radio.
+      url: https://link.amazon/B07TRA5ZJ
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Practical SDR
+      line: A book on software-defined radio.
+      url: https://link.amazon/B0dO1DUCm
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Spacecraft Hacker's Handbook
+      line: A book on the security of spacecraft and satellites.
+      url: https://link.amazon/B00nQJo9h
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Programming and computing books
+  items:
+    - name: Python Crash Course
+      line: A hands-on book for learning Python.
+      url: https://link.amazon/B0jjftj09
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Linux Command Line
+      line: A book on working in the Linux shell.
+      url: https://link.amazon/B06UiQUjl
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: PowerShell for Sysadmins
+      line: A book on automating system administration with PowerShell.
+      url: https://link.amazon/B09UqK6AO
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: How Computers Really Work
+      line: A book on how computers work, from hardware up.
+      url: https://link.amazon/B0jiARp4X
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Databases
+      line: A book on how databases store and query data.
+      url: https://link.amazon/B05Tf2C5u
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Microprocessors
+      line: A book on how a microprocessor works.
+      url: https://link.amazon/B0eZLS44K
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Science and math books
+  items:
+    - name: Electricity
+      line: A book on how electricity and circuits work.
+      url: https://link.amazon/B0bJZ75Lg
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Physics
+      line: A book on physics.
+      url: https://link.amazon/B08IBaUwX
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Relativity
+      line: A book on relativity.
+      url: https://link.amazon/B0cQuirbm
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Universe
+      line: A book on the universe and space.
+      url: https://link.amazon/B0ccmAiDw
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Statistics
+      line: A book on statistics.
+      url: https://link.amazon/A0eVrUuRY
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Biochemistry
+      line: A book on biochemistry.
+      url: https://link.amazon/B0a3MNON1
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Physiology
+      line: A book on how the body works.
+      url: https://link.amazon/B06Be1yf7
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Other books
+  items:
+    - name: Lean Out
+      line: Written by my mentor.
+      url: https://link.amazon/B0fGUxLbx
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
 - group: Air quality
   items:
     - name: OdorStop 36-watt UV system, 16 inch bulb
