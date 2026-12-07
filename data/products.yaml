@@ -415,6 +415,12 @@
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
+    - name: AT-778UV II Transceiver
+      line: "A ham radio system I often use in my car."
+      url: https://link.amazon/B0c3a15Dc
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
     - name: hamstudy.org
       line: "A site for studying for amateur radio license exams."
       url: https://hamstudy.org
@@ -431,6 +437,12 @@
     - name: LilyGo T-Echo Plus
       line: "My daily carry LoRa device, which works for Meshtastic, MeshCore and Reticulum but one protocol at a time per device, and it needs a 915 MHz antenna in the USA (868 MHz in the EU)."
       url: https://link.amazon/B0i39wNc6
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Meshnology Waterproof Antenna
+      line: "A waterproof antenna for the LilyGo, because the stock antenna is poor, and this one is for the USA only."
+      url: https://link.amazon/B085anN9l
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
