@@ -22,6 +22,8 @@ I have frequently been asked about hardware recommendations for all sorts of thi
 
 <!--more-->
 
+*My suggestions have changed a bit since I wrote this post. I no longer list the Sahara microphone, Antlion ModMic, or KINGTOP adapter; my current audio picks are the Beyerdynamic DT990 and DT770 headphones, Shure SM7B microphone, and RodeCaster Pro II and Pro Duo, all on my Gear & tools page at /products/. I’ve left the post as written for the record.*
+
 Some links in this post are Amazon affiliate links. If you buy through one, I may earn a small commission at no extra cost to you.
 
 What we first need to understand when I was making my choices is that most gaming headsets are actually not that great quality for the price, most of the money is going into the marketing and brand, where as in the audiophile world, the best brands are known usually by word of mouth instead. Now while there are obviously much higher end and better quality setups than this, the main goal was something inexpensive, comfortable, but also more enjoyable than the stock headsets they give at work. My main goal was to try and find a headset with a microphone, that is comfortable to wear, but also not out of place in a business meeting, that can also be used for gaming for less than a total of $100 and I was able to do just that with three separate pieces of hardware.
