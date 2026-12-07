@@ -186,6 +186,44 @@
       url: https://app.codecrafters.io/join?via=ChiefGyk3D
       checked: 2026-10-24
       vendor: Direct
+- group: Books
+  items:
+    - name: Electricity
+      line: A book on electricity, for learning how circuits and power work.
+      url: https://link.amazon/B0bJZ75Lg
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Databases
+      line: A book on databases, for learning how data is stored and queried.
+      url: https://link.amazon/B05Tf2C5u
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Microprocessors
+      line: A book on microprocessors, for learning how a CPU works.
+      url: https://link.amazon/B0eZLS44K
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Cryptography
+      line: A book on cryptography, for learning how encryption works.
+      url: https://link.amazon/B02TzH7WV
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Physics
+      line: A book on physics, for learning how the physical world works.
+      url: https://link.amazon/B08IBaUwX
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Universe
+      line: A book on the universe, for learning about space and cosmology.
+      url: https://link.amazon/B0ccmAiDw
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
 - group: Air quality
   items:
     - name: OdorStop 36-watt UV system, 16 inch bulb
