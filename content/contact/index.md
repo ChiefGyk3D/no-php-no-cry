@@ -1,7 +1,7 @@
 ---
 title: "Contact"
-seoTitle: "Contact for Business Inquiries, Discord, and Matrix"
-description: "Use email for business inquiries, or Discord and Matrix for general correspondence. Chats are bridged in most rooms when working."
+seoTitle: "Contact ChiefGyk3D: Email, Discord, Matrix"
+description: "Contact ChiefGyk3D about sponsors, conferences, speaking, or personal employment opportunities. Use Discord or Matrix for community and personal messages."
 date: 2026-11-09
 draft: false
 syndicate: false

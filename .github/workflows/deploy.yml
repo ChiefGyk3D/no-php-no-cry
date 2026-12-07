@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           # audit, not block: artifact upload goes to GitHub's blob storage,
           # whose host name varies per run and cannot be listed without a
@@ -69,18 +69,27 @@ jobs:
 
       # test-blog is the staging site: noindex on every page and a robots.txt
       # that disallows everything. At the apex cutover set this to production
-      # (docs/cutover.md).
+      # (docs/cutover.md). Drafts are built here and only here: the dev host is
+      # the review copy (noindex), production is built by the private pipeline
+      # without drafts, and check-output.sh fails a production tree that holds one.
       - name: Build
         env:
           HUGO_PARAMS_ENVIRONMENT: staging
+          # Issue 407 and 434: the business-site crosslinks on this dev build point at
+          # the Renegade Penguin LLC root domain. hugo.toml keeps params.businessSiteURL
+          # empty (a test requires it); the PRIVATE production pipeline sets
+          # HUGO_PARAMS_BUSINESSSITEURL to https://renegadepenguinllc.com in its own build.
+          HUGO_PARAMS_BUSINESSSITEURL: https://renegadepenguinllc.com
         run: |
           python3 -I scripts/build-outbound-domains.py
-          hugo --minify --gc
+          hugo --minify --gc --buildDrafts
 
       - name: Check the generated output
         env:
           EXPECT_ENV: staging
-        run: scripts/check-output.sh public
+        run: |
+          scripts/check-output.sh public
+          python3 -I scripts/check-drafts.py public present
 
       - name: Check the site for Pages control files and pinned _headers/_redirects
         run: scripts/check-site-artifact.sh public
@@ -107,7 +116,7 @@ jobs:
       contents: read
       checks: read
     steps:
-      - uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           # audit: this job holds no secret and its output is only a pass or
           # fail; the deploy job is the one that blocks.
@@ -144,7 +153,7 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
       CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'no-php-no-cry' }}
     steps:
-      - uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           # block, with an explicit list (no wildcards). The runner's own
           # infrastructure hosts are allowed by the agent. This list is
@@ -248,7 +257,7 @@ jobs:
       # selects the two. Least privilege is the config itself, a dedicated CI
       # config that holds only these two values (docs/deploy.md).
       - name: Fetch Cloudflare credentials from Doppler
-        uses: ChiefGyk3D/git-your-ship-together/.github/actions/doppler-secrets@ff658b7c11a55eea1394af5fd1a3a1b4b09d9cd0 # v1.36.0
+        uses: ChiefGyk3D/git-your-ship-together/.github/actions/doppler-secrets@5c1a813d8ad21adf845d221c59d17ce9406d5e53 # v1.41.0
         with:
           project: ${{ vars.DOPPLER_PROJECT }}
           config: ${{ vars.DOPPLER_CONFIG }}
@@ -305,7 +314,7 @@ jobs:
     env:
       SITE_URL: ${{ vars.SITE_URL || 'https://test-blog.chiefgyk3d.com' }}
     steps:
-      - uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           # audit, not block: unmeasured (artifact host, and the site host
           # depends on SITE_URL). Tighten after the first run: issue #10.
