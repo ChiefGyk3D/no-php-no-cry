@@ -186,41 +186,201 @@
       url: https://app.codecrafters.io/join?via=ChiefGyk3D
       checked: 2026-10-24
       vendor: Direct
-- group: Books
+- group: Books: Cybersecurity and hacking
   items:
-    - name: Electricity
-      line: A book on electricity, for learning how circuits and power work.
-      url: https://link.amazon/B0bJZ75Lg
+    - name: The Art of Deception
+      line: A book on social engineering and how people get tricked.
+      url: https://link.amazon/B08rfSXuV
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Ghost in the Wires
+      line: A hacker's own story of evading capture.
+      url: https://link.amazon/B0iLGJi3j
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Art of Invisibility
+      line: A book on protecting your privacy online.
+      url: https://link.amazon/B0cbw0Psh
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Cuckoo's Egg
+      line: A true story of tracking a hacker through a network.
+      url: https://link.amazon/B02hF8m4d
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Foundations of Cybersecurity
+      line: A book on the basics of cybersecurity.
+      url: https://link.amazon/B0aUVBS7m
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Cybersecurity for Small Networks
+      line: A book on securing home and small-office networks.
+      url: https://link.amazon/B0adQf5MO
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: From Day Zero to Zero Day
+      line: A book on getting started with vulnerability research.
+      url: https://link.amazon/B0jgMIMAF
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Cryptography
+      line: A book on how cryptography works.
+      url: https://link.amazon/B02TzH7WV
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Books: Team field manuals
+  items:
+    - name: Red Team Field Manual
+      line: A quick reference for red team operations.
+      url: https://link.amazon/B0dMgBiGS
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Red Team Field Manual (alternate link)
+      line: A second listing of the red team reference.
+      url: https://link.amazon/B0dEvlzDV
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Blue Team Field Manual
+      line: A quick reference for defenders and incident response.
+      url: https://link.amazon/B09HsiMsW
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Purple Team Field Manual
+      line: A quick reference for red and blue teams working together.
+      url: https://link.amazon/B08XPWJou
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Forensic Team Field Manual
+      line: A quick reference for digital forensics.
+      url: https://link.amazon/B0aI3nfkh
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Books: Networking, radio and space
+  items:
+    - name: Practical Packet Analysis
+      line: A book on reading network traffic with Wireshark.
+      url: https://link.amazon/B01NfNYgZ
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Wireless Cookbook
+      line: A book on wireless networking and radio.
+      url: https://link.amazon/B07TRA5ZJ
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Practical SDR
+      line: A book on software-defined radio.
+      url: https://link.amazon/B0dO1DUCm
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Spacecraft Hacker's Handbook
+      line: A book on the security of spacecraft and satellites.
+      url: https://link.amazon/B00nQJo9h
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Books: Programming and computing
+  items:
+    - name: Python Crash Course
+      line: A hands-on book for learning Python.
+      url: https://link.amazon/B0jjftj09
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: The Linux Command Line
+      line: A book on working in the Linux shell.
+      url: https://link.amazon/B06UiQUjl
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: PowerShell for Sysadmins
+      line: A book on automating system administration with PowerShell.
+      url: https://link.amazon/B09UqK6AO
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: How Computers Really Work
+      line: A book on how computers work, from hardware up.
+      url: https://link.amazon/B0jiARp4X
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
     - name: Databases
-      line: A book on databases, for learning how data is stored and queried.
+      line: A book on how databases store and query data.
       url: https://link.amazon/B05Tf2C5u
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
     - name: Microprocessors
-      line: A book on microprocessors, for learning how a CPU works.
+      line: A book on how a microprocessor works.
       url: https://link.amazon/B0eZLS44K
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
-    - name: Cryptography
-      line: A book on cryptography, for learning how encryption works.
-      url: https://link.amazon/B02TzH7WV
+- group: Books: Science and math
+  items:
+    - name: Electricity
+      line: A book on how electricity and circuits work.
+      url: https://link.amazon/B0bJZ75Lg
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
     - name: Physics
-      line: A book on physics, for learning how the physical world works.
+      line: A book on physics.
       url: https://link.amazon/B08IBaUwX
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
+    - name: Relativity
+      line: A book on relativity.
+      url: https://link.amazon/B0cQuirbm
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
     - name: Universe
-      line: A book on the universe, for learning about space and cosmology.
+      line: A book on the universe and space.
       url: https://link.amazon/B0ccmAiDw
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Statistics
+      line: A book on statistics.
+      url: https://link.amazon/A0eVrUuRY
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Biochemistry
+      line: A book on biochemistry.
+      url: https://link.amazon/B0a3MNON1
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Physiology
+      line: A book on how the body works.
+      url: https://link.amazon/B06Be1yf7
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
+- group: Books: Other
+  items:
+    - name: Lean Out
+      line: Written by my mentor.
+      url: https://link.amazon/B0fGUxLbx
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
