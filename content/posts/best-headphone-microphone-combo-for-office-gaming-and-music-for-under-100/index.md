@@ -22,7 +22,7 @@ I have frequently been asked about hardware recommendations for all sorts of thi
 
 <!--more-->
 
-*My suggestions have changed a bit since I wrote this post. I no longer list the Sahara microphone, Antlion ModMic, or KINGTOP adapter; my current audio picks are the Beyerdynamic DT990 and DT770 headphones, Shure SM7B microphone, and RodeCaster Pro II and Pro Duo, all on my Gear & tools page at /products/. I’ve left the post as written for the record.*
+*My suggestions have changed a bit since I wrote this post. I no longer list the Sahara microphone, Antlion ModMic, or KINGTOP adapter; my current audio picks are the Beyerdynamic DT990 and DT770 headphones, Shure SM7B microphone, and RodeCaster Pro II and Pro Duo, all on my Gear & tools page at [/products/](/products/). I’ve left the post as written for the record.*
 
 Some links in this post are Amazon affiliate links. If you buy through one, I may earn a small commission at no extra cost to you.
 
