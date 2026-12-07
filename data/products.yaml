@@ -21,7 +21,7 @@
 # page and scripts/test-social-products.sh both read this file.
 # Sources: every item comes from the three old affiliate posts (22 amzn.to
 # links, dates 2023-03-13, 2023-04-01, 2023-04-10) and the links page as seen
-# on 2026-10-24, except two sets. The six groups whose names end in "books"
+# on 2026-10-24, except two sets. The five groups whose names end in "books"
 # (31 Amazon links) were supplied by the site owner on 2026-12-07 (issue #486).
 # Five Audio items checked 2026-12-07 (Beyerdynamic DT990, DT770, Shure SM7B,
 # RodeCaster Pro II, RodeCaster Pro Duo) were supplied by the owner too (issue
@@ -255,6 +255,12 @@
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
+    - name: Lean Out
+      line: "A counter to Sheryl Sandberg's Lean In on how women and transgender people in tech are ignored, harassed and disrespected, written by my mentor."
+      url: https://link.amazon/B0fGUxLbx
+      checked: 2026-12-07
+      vendor: Amazon
+      program: Amazon Associates
 - group: Team field manual books
   items:
     - name: Red Team Field Manual
@@ -392,14 +398,6 @@
     - name: Physiology
       line: A book on how the body works.
       url: https://link.amazon/B06Be1yf7
-      checked: 2026-12-07
-      vendor: Amazon
-      program: Amazon Associates
-- group: Other books
-  items:
-    - name: Lean Out
-      line: Written by my mentor.
-      url: https://link.amazon/B0fGUxLbx
       checked: 2026-12-07
       vendor: Amazon
       program: Amazon Associates
