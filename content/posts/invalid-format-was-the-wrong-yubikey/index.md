@@ -2,7 +2,7 @@
 title: "OpenSSH said \"invalid format\" and the problem was the wrong YubiKey"
 date: 2026-12-09T18:25:00-05:00
 draft: false
-description: "Couldn't sign message: invalid format blocked my hardware-key approvals more than once. The script was fine. OpenSSH was reporting a missing credential as a format error."
+description: "Couldn't sign message: invalid format blocked my YubiKey approvals. The script was fine. OpenSSH reported a missing credential as a format error."
 slug: "invalid-format-was-the-wrong-yubikey"
 image: "featured.jpg"
 imageAlt: "A cartoon penguin holding a YubiKey beside a speech bubble that reads: PIN worked. Key blinked. Wrong YubiKey. The headline above says Invalid format?"
