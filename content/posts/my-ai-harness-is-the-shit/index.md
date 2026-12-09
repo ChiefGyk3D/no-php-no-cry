@@ -94,6 +94,6 @@ These guards are speed bumps. They stop accidents and prompt-injected shortcuts.
 - Start with the habits. Make every task an issue, keep the lead from implementing, and require a named CI check before any merge.
 - Pick the smallest control from the table above that you can verify, and measure it for a week.
 - Read the repositories: [Strategic Herding of IT Tasks](https://github.com/ChiefGyk3D/Strategic-Herding-of-IT-Tasks) is the portable edition, and [Scrum Around and Find Out](https://github.com/ChiefGyk3D/scrum-around-and-find-out) holds the playbook and the lessons wiki.
-- If you want the wider briefing for your own leaders, start with [AI and Security: A Crash Course](/posts/ai-and-security-a-crash-course/). Its [talk materials](https://github.com/ChiefGyk3D/ai-and-security-crash-course) include a leadership brief and rollout checklist you can adapt.
+- If you want the wider briefing for your own leaders, start with [AI and Security: A Crash Course](/posts/ai-and-security-a-crash-course/). Its [talk materials](https://github.com/ChiefGyk3D/AI-security-crash-course) include a leadership brief and rollout checklist you can adapt.
 
 If you want to find me, everything is at [links.chiefgyk3d.com](https://links.chiefgyk3d.com).
