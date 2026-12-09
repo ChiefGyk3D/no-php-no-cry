@@ -13,7 +13,7 @@ Most AI security advice falls into two camps. One says the model is magic and no
 
 <!--more-->
 
-This post is the written version of a talk I give to cybersecurity leadership, and to IT and executives who need the same ideas in plain language. The talk takes about 30 minutes. It ends with one request: make Cybersecurity a required approver for AI decisions. The slides, an expanded set of lessons, a leadership brief and a rollout checklist are in a [public repository](https://github.com/ChiefGyk3D/ai-and-security-crash-course), so you can present it to your own leaders. You will have to update it with your own company information and your own numbers, because the examples are mine.
+This post is the written version of a talk I give to cybersecurity leadership, and to IT and executives who need the same ideas in plain language. The talk takes about 30 minutes. It ends with one request: make Cybersecurity a required approver for AI decisions. The slides, an expanded set of lessons, a leadership brief and a rollout checklist are in a [public repository](https://github.com/ChiefGyk3D/AI-security-crash-course), so you can present it to your own leaders. You will have to update it with your own company information and your own numbers, because the examples are mine.
 
 ## Three things to remember
 
