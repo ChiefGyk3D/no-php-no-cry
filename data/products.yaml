@@ -29,6 +29,9 @@
 # #488). Their one-line descriptions were written for this page from the
 # owner's notes, not taken from an old post. The "books" descriptions were
 # written for this page, not taken from an old post.
+# The five screwdriver items at the end of "3D printing and PC repair" were
+# supplied by the owner on 2026-12-09 (issue #502). Names and lines come from
+# his own wording; no brand or model names were added.
 # The radio items in the groups "Ham and GMRS radio" and "LoRa mesh radio", and
 # the Shure SM7B description, were supplied by the owner on 2026-12-07 (issue
 # #492). Their descriptions were written for this page from the owner's notes,
@@ -202,6 +205,36 @@
       line: Thermal paste for 3D printer hot ends, rated up to 850 degrees Celsius.
       url: https://amzn.to/3JBzTwg
       checked: 2023-03-13
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Daily driver screwdriver set
+      line: A great daily driver set, and the one I use.
+      url: https://link.amazon/B05ATBEXx
+      checked: 2026-12-09
+      vendor: Amazon
+      program: Amazon Associates
+    - name: TSA approved travel screwdriver
+      line: TSA approved, and it has literally traveled the world with me.
+      url: https://link.amazon/B0er0wgFB
+      checked: 2026-12-09
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Preferred precision screwdrivers
+      line: The precision screwdrivers I prefer.
+      url: https://link.amazon/B0biHEyQt
+      checked: 2026-12-09
+      vendor: Amazon
+      program: Amazon Associates
+    - name: Expanded precision screwdriver set
+      line: The expanded precision set, for when you need more bits.
+      url: https://link.amazon/B0eeIgpxd
+      checked: 2026-12-09
+      vendor: Amazon
+      program: Amazon Associates
+    - name: My favorite screwdriver
+      line: My favorite screwdriver.
+      url: https://link.amazon/B06ZZy8sb
+      checked: 2026-12-09
       vendor: Amazon
       program: Amazon Associates
 - group: Developer learning
