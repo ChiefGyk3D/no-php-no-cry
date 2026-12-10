@@ -106,18 +106,14 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Every job passed
-        env:
-          RESULTS: ${{ toJSON(needs) }}
+      # Expression conditions only, so the run lines stay plain literals. The failing step runs when any needed
+      # job result is not exactly success (failure, cancelled, skipped, or a result that is missing: a missing
+      # value is not equal to success). Its cd target sits under a regular file, so the cd always fails.
+      - name: Fail, a needed job did not succeed
+        if: needs.ci.result != 'success' || needs.shell.result != 'success' || needs.security.result != 'success'
         run: |
-          set -euo pipefail
-          echo "$RESULTS"
-          bad="$(echo "$RESULTS" | python3 -c '
-          import json, sys
-          needs = json.load(sys.stdin)
-          print(" ".join(k for k, v in needs.items() if v["result"] != "success"))
-          ')"
-          if [ -n "$bad" ]; then
-            echo "not green: $bad"
-            exit 1
-          fi
+          set -e
+          cd .github/workflows/ci.yml/not-a-directory
+      - name: Every job passed
+        if: needs.ci.result == 'success' && needs.shell.result == 'success' && needs.security.result == 'success'
+        run: set -e
