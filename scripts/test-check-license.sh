@@ -82,6 +82,10 @@ d="$(fixture brand-no-commercial)"
 sed 's/commercial/other/Ig' "$root/BRAND.md" >"$d/BRAND.md"
 expect brand-notice-without-commercial 1 "$d"
 
+d="$(fixture brand-permits-commercial)"
+printf 'All rights reserved. These assets are not open source. Commercial use is permitted.\n' >"$d/BRAND.md"
+expect brand-notice-permits-commercial-use 1 "$d"
+
 d="$(fixture brand-old-wording)"
 printf '# Brand\n\nAll rights reserved.\n' >"$d/BRAND.md"
 expect brand-notice-old-wording-only 1 "$d"

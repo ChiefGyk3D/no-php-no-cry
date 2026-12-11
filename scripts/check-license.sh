@@ -6,7 +6,7 @@
 # Fails when: LICENSE is missing or is not byte-for-byte the official Apache-2.0
 # text (sha256 pinned below), LICENSE-CONTENT is missing or lacks the CC BY 4.0
 # name, legal-code URL, scope section or attribution terms, or BRAND.md is missing
-# or does not say "all rights reserved", "not open source" and "commercial". Findings are printed as plain sentences.
+# or does not say "all rights reserved", "not open source" and "not available for commercial use". Findings are printed as plain sentences.
 set -euo pipefail
 
 root="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -48,8 +48,8 @@ elif ! grep -qi 'all rights reserved' "$root/BRAND.md"; then
 else
     grep -qi 'not open source' "$root/BRAND.md" ||
         report "BRAND.md does not say the brand assets are not open source"
-    grep -qi 'commercial' "$root/BRAND.md" ||
-        report "BRAND.md does not say the brand assets are not for commercial use"
+    grep -qi 'not available for commercial use' "$root/BRAND.md" ||
+        report "BRAND.md does not say the brand assets are not available for commercial use"
 fi
 
 if [[ $findings -gt 0 ]]; then
