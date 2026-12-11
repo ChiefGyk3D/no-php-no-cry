@@ -106,9 +106,9 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      # Expression conditions only, so the run lines stay plain literals. The failing step runs when any needed
-      # job result is not exactly success (failure, cancelled, skipped, or a result that is missing: a missing
-      # value is not equal to success).
+      # Expression conditions only, so the run lines stay plain literals. GitHub documents four needed job
+      # results: success, failure, cancelled and skipped. The failing step runs when any result is anything
+      # other than success, so every result but success fails the gate.
       # A plain false is allowed only because the merge watcher is run with the gate-command flag naming false.
       - name: Fail, a needed job did not succeed
         if: needs.ci.result != 'success' || needs.shell.result != 'success' || needs.security.result != 'success'
