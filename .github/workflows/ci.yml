@@ -108,12 +108,11 @@ jobs:
     steps:
       # Expression conditions only, so the run lines stay plain literals. The failing step runs when any needed
       # job result is not exactly success (failure, cancelled, skipped, or a result that is missing: a missing
-      # value is not equal to success). Its cd target sits under a regular file, so the cd always fails.
+      # value is not equal to success).
+      # A plain false is allowed only because the merge watcher is run with the gate-command flag naming false.
       - name: Fail, a needed job did not succeed
         if: needs.ci.result != 'success' || needs.shell.result != 'success' || needs.security.result != 'success'
-        run: |
-          set -e
-          cd .github/workflows/ci.yml/not-a-directory
+        run: 'false'
       - name: Every job passed
         if: needs.ci.result == 'success' && needs.shell.result == 'success' && needs.security.result == 'success'
         run: set -e
