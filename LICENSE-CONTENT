@@ -15,8 +15,10 @@ the material listed below.
 
 Not covered:
 
-- The brand assets (mascot, wordmark, logos and the other approved brand files).
-  They are all rights reserved. See BRAND.md.
+- The brand assets (mascot, wordmark, logos, portrait and the other approved
+  brand files). They are all rights reserved, not open source and not for
+  commercial use. The Apache-2.0 grant covers code only and does not extend to
+  them, even though they sit in this repository. See BRAND.md.
 - The third-party material listed in BRAND.md, including the five product
   photos in the headphones post bundle. Those keep their owners' terms.
 - Source code, scripts, templates and configuration. They are under

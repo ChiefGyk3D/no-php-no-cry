@@ -8,27 +8,37 @@ Copyright 2026 ChiefGyk3D. This file is a notice, not legal advice.
 | --- | --- | --- |
 | Source code, scripts, templates, configuration | Apache-2.0 | `LICENSE` |
 | Written content under `content/` and `docs/` | CC BY 4.0 | `LICENSE-CONTENT` |
-| Brand assets (below) | All rights reserved | this file |
+| Brand assets (below) | All rights reserved. Not open source, not for commercial use | this file |
 | Third-party material (below) | Their own terms | this file |
 
 ## Brand assets: all rights reserved
 
-The mascot, the wordmark and the logos are NOT covered by the Apache-2.0
-license or by CC BY 4.0. All rights are reserved. This applies to the approved
-brand files in `brand/` and `static/`, including:
+The brand assets are NOT open source and are NOT available for commercial use.
+The mascot, the wordmark, the logos and the other author-made brand files are
+NOT covered by the Apache-2.0 license or by CC BY 4.0. All rights are reserved.
+The Apache-2.0 grant covers code only. It does not extend to these files, even
+though they sit in the same repository. This applies to the approved brand
+files in `brand/` and `static/`, including:
 
 - `static/brand/mascot-*.webp`
 - `static/brand/penguin-color.png` and `static/brand/penguin-glyph.svg`
 - `static/brand/favicon-*.png`, `static/brand/apple-touch-icon-180.png`
 - `static/brand/og-card.png`
+- `static/brand/portrait-*.webp`, the owner's portrait
+- `static/brand/frame-faithful-*.svg`, the frame art
 - `static/support/coin-xmr.svg` and `static/support/coin-sol.svg`, the letter
   badges drawn for this site (see the third-party notes below)
 - any wordmark or logo listed in `brand/approved-assets.txt` that is the
   author's own work
 
+You may not use these files commercially. That means no merchandise, products,
+ads, sponsored content, resale or any other for-profit use. You may not use
+them as your own logo, avatar or brand, with or without changes. You may not
+modify them for any use.
+
 You may keep and redistribute these files only as an unmodified part of a copy
-or fork of this repository, for reading and for contribution. Any other use,
-including use as your own logo, avatar or brand, needs written permission.
+or fork of this repository, for reading and for contribution. Any other use
+needs written permission.
 
 To ask for permission, open an issue in this repository and say what you want
 to use and where. Do not put private details in the issue.
