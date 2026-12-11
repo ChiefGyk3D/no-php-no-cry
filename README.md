@@ -171,7 +171,7 @@ Copyright 2026 ChiefGyk3D. This section is a summary, not legal advice.
 
 - Code (scripts, templates, configuration, tooling): Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 - Written content (`content/`, `docs/`, including the wiki): CC BY 4.0, see [LICENSE-CONTENT](LICENSE-CONTENT).
-- Brand assets (mascot, wordmark, logos): all rights reserved, not covered by either license. See [BRAND.md](BRAND.md).
+- Brand assets (mascot, wordmark, logos, portrait and other author-made brand files): all rights reserved, not open source, not for commercial use, and not covered by either license. The Apache-2.0 grant covers code only and does not extend to these assets, even though they sit in this repository. See [BRAND.md](BRAND.md).
 - Third-party material (vendored axe-core, fonts, icons, coin marks, the five product photos in the headphones post) keeps its own terms, listed in [BRAND.md](BRAND.md).
 
 `scripts/check-license.sh` fails the build if `LICENSE` is not the official Apache-2.0 text or if the content license or brand notice is missing.
@@ -181,5 +181,6 @@ Copyright 2026 ChiefGyk3D. This section is a summary, not legal advice.
 If you reuse the code, keep the notices in [NOTICE](NOTICE). If you reuse the
 written content, credit "ChiefGyk3D", link to the license and say if you changed
 it. The site footer carries a copyright line for Renegade Penguin LLC and a
-"Powered by No PHP No Cry" credit link back to this repository. Please do not reuse the mascot or the brand art: those are not
-licensed for reuse.
+"Powered by No PHP No Cry" credit link back to this repository. Do not reuse the mascot, the logos, the portrait or the other brand art:
+they are not open source and not for commercial use, and the Apache-2.0 grant
+does not cover them. See [BRAND.md](BRAND.md).
