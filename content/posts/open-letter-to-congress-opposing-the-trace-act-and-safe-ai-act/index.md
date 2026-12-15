@@ -2,7 +2,7 @@
 title: "Regulating AI Won't Fix Your Cybersecurity: An Open Letter to Congress"
 date: 2026-12-15T00:45:00-05:00
 draft: false
-description: "An open letter to Congress opposing the TRACE Act (H.R. 11301) and the SAFE AI Act in their current forms, from someone who builds, secures and researches these systems."
+description: "An open letter to Congress opposing the TRACE Act and the SAFE AI Act in their current forms, from someone who builds, secures and researches these systems."
 slug: "open-letter-to-congress-opposing-the-trace-act-and-safe-ai-act"
 image: "featured.jpg"
 imageAlt: "A black and amber poster with the ChiefGyk3D penguin logo and the headline Regulating AI Won't Fix Your Cybersecurity, beside the US Capitol, server racks, and two documents labeled TRACE Act and SAFE AI Act behind a padlock shield."
