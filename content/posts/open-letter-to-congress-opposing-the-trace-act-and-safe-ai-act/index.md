@@ -7,7 +7,7 @@ slug: "open-letter-to-congress-opposing-the-trace-act-and-safe-ai-act"
 image: "featured.jpg"
 imageAlt: "A black and amber poster with the ChiefGyk3D penguin logo and the headline Regulating AI Won't Fix Your Cybersecurity, beside the US Capitol, server racks, and two documents labeled TRACE Act and SAFE AI Act behind a padlock shield."
 categories: ["Advocacy"]
-tags: ["open-letter", "ai", "policy", "security", "congress"]
+tags: ["open-letter", "artificial-intelligence", "policy", "security", "congress"]
 syndicate: false
 affiliate: false
 ---
