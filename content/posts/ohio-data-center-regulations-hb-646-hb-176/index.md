@@ -166,7 +166,7 @@ I'd love to see the temporary construction jobs and permanent positions listed s
 Remember that 100 MW threshold? Ohio defines a preferred location as a former coal mine, certain remediated properties with an Ohio EPA covenant not to sue, or qualifying vacant space. That last category generally requires at least 12 months of vacancy or underuse. A temporary vacancy during a renovation or tenant change generally doesn't count.
 
 | Location | Mandatory electricity-offset threshold for new facilities |
-| --- | ---: |
+| --- | --- |
 | Ordinary site | Over 100 MW |
 | Preferred site | Over 500 MW |
 
