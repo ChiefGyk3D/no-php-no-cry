@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/parallel-ci.yml@5c1a813d8ad21adf845d221c59d17ce9406d5e53 # v1.41.0
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/parallel-ci.yml@fec44540523f39f3432f216d4f409c447d663d36 # v1.42.0
     permissions:
       contents: read
     with:
@@ -77,7 +77,7 @@ jobs:
         ]
 
   shell:
-    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/bash-ci.yml@5c1a813d8ad21adf845d221c59d17ce9406d5e53 # v1.41.0
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/bash-ci.yml@fec44540523f39f3432f216d4f409c447d663d36 # v1.42.0
     permissions:
       contents: read
       pull-requests: read
@@ -87,7 +87,7 @@ jobs:
       timeout-minutes: 20   # ~330 serial cases at ~2 s each; measured 6 to 10 minutes on hosted runners
 
   security:
-    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/security.yml@5c1a813d8ad21adf845d221c59d17ce9406d5e53 # v1.41.0
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/security.yml@fec44540523f39f3432f216d4f409c447d663d36 # v1.42.0
     permissions:
       contents: read
       security-events: write
