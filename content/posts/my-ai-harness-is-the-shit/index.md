@@ -1,7 +1,12 @@
 ---
 title: "My AI Harness Is the SHIT"
 date: 2026-12-08T14:00:00-05:00
-draft: true
+draft: false
+image: "featured.webp"
+imageAlt: "My AI Harness Is the SHIT. Who checks the agent’s work? A terminal held in an amber safety harness beside a checklist."
+compactThumb: true
+build:
+  publishResources: false
 description: "How I put controls around AI coding agents so their work is tracked, reviewed and gated instead of trusted, including three controls that failed."
 slug: "my-ai-harness-is-the-shit"
 categories: ["Security"]
