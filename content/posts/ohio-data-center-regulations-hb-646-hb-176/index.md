@@ -97,7 +97,7 @@ A municipality or township can formally request negotiations. If the county does
 The enhanced agreement under Section 301.32 applies to qualifying facilities receiving certain new local property tax incentives. The annual tax starts at **$25,000 per MW of peak demand capacity**. Local governments can negotiate a higher rate.
 
 | Peak demand capacity | Minimum annual tax if covered |
-| ---: | ---: |
+| --- | --- |
 | 50 MW | $1.25 million |
 | 100 MW | $2.5 million |
 | 250 MW | $6.25 million |
