@@ -5,6 +5,7 @@ draft: false
 description: "Who pays for Ohio's data center boom? A Central Ohio cybersecurity engineer looks at HB 646, HB 176, electricity, water, tax breaks and the gaps."
 slug: "ohio-data-center-regulations-hb-646-hb-176"
 image: "featured.webp"
+compactThumb: true
 imageAlt: "Ohio’s Data Center Bill. Who Pays? The good, the bad, and the loopholes in HB 646 and HB 176. Server racks, a transmission tower and a lightning bolt inside an amber outline of Ohio."
 build:
   publishResources: false

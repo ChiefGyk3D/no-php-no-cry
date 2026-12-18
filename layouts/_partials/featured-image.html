@@ -43,9 +43,14 @@
     alt="{{ $alt }}" fetchpriority="high" decoding="async">
 </figure>
   {{- else -}}
+    {{- if $p.Params.compactThumb -}}
+      {{- $small := $img.Fill "96x64 Center webp q28" -}}
+<img class="post-thumb" src="{{ $small.RelPermalink }}" width="96" height="64" alt="" loading="lazy" decoding="async">
+    {{- else -}}
     {{- $one := $img.Fill "96x64 Center webp q70" -}}
     {{- $two := $img.Fill "192x128 Center webp q70" -}}
 <img class="post-thumb" src="{{ $one.RelPermalink }}" srcset="{{ $one.RelPermalink }} 96w, {{ $two.RelPermalink }} 192w" sizes="6rem" width="96" height="64" alt="" loading="lazy" decoding="async">
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- end -}}
