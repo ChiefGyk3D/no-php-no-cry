@@ -1,5 +1,5 @@
 ---
-title: "Ohio Finally Passed Data Center Regulations. There's Some Good, Some Bad, and Some Pretty Big Loopholes."
+title: "Ohio Lawmakers Passed a Data Center Bill. There's Some Good, Some Bad, and Some Pretty Big Loopholes."
 date: 2026-12-17T20:00:00-05:00
 draft: true
 description: "Who pays for Ohio's data center boom? A Central Ohio cybersecurity engineer looks at HB 646, HB 176, electricity, water, tax breaks and the gaps."
@@ -10,7 +10,7 @@ syndicate: false
 affiliate: false
 ---
 
-Well, holy shit, Ohio actually did something about data centers.
+Well, holy shit, Ohio lawmakers actually sent a data center bill to the governor.
 
 For those unaware, Ohio lawmakers rolled the data center provisions of HB 646 into HB 176 during the final hours of the legislative session. Both chambers passed HB 176 and sent it to Governor Mike DeWine. As of December 17, that's the bill to follow. The section numbers and details below come from the Senate-passed version of HB 646, with the fiscal analysis for HB 176 linked at the end.
 
