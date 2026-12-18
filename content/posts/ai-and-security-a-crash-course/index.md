@@ -1,7 +1,12 @@
 ---
 title: "AI and Security: A Crash Course"
 date: 2026-12-08T14:00:00-05:00
-draft: true
+draft: false
+image: "featured.webp"
+imageAlt: "AI and Security. A Crash Course. How agents fail and what you can do about it. A shield protects a processor surrounded by chat bubbles."
+compactThumb: true
+build:
+  publishResources: false
 description: "What an AI agent is, how agents fail, and the controls that hold up, written for security teams, IT and executives, with a template to present it yourself."
 slug: "ai-and-security-a-crash-course"
 categories: ["Security"]
