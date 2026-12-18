@@ -1,7 +1,7 @@
 ---
 title: "Ohio Lawmakers Passed a Data Center Bill. There's Some Good, Some Bad, and Some Pretty Big Loopholes."
 date: 2026-12-17T20:00:00-05:00
-draft: true
+draft: false
 description: "Who pays for Ohio's data center boom? A Central Ohio cybersecurity engineer looks at HB 646, HB 176, electricity, water, tax breaks and the gaps."
 slug: "ohio-data-center-regulations-hb-646-hb-176"
 categories: ["Advocacy"]
