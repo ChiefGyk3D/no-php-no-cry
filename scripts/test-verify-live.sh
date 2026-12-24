@@ -113,7 +113,7 @@ expect_fail() {
 
 fxp=(--public "$fx")
 rw_fx=http://FX
-rw_real=https://test-blog.chiefgyk3d.com
+rw_real=https://chiefgyk3d.app
 
 # --- good runs ---------------------------------------------------------------------
 expect_pass "fixture, good" "$fx" good "$rw_fx" "${fxp[@]}"

@@ -43,7 +43,7 @@ pull request, and is not a required check.
    Doppler config over OIDC and calls `scripts/dispatch-private-deploy.sh` to
    trigger a `workflow_dispatch` run in the private assets repository for the
    verified `github.sha`. The private workflow overlays ChiefGyk3D's real brand,
-   portrait, and frame art and deploys `test-blog.chiefgyk3d.com` using the
+   portrait, and frame art and deploys `chiefgyk3d.app` using the
    existing auto-rotating Doppler Cloudflare credentials so private artwork
    never appears in public Actions artifacts.
 4. **deploy** (when `DEPLOY_ENABLED` is `true` and `PRIVATE_DEPLOY_ENABLED` is

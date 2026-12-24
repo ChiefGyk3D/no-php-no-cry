@@ -244,7 +244,7 @@ RULES
 
     # The feed is a real file at /feed/index.xml, with the atom self link on that
     # address and full bodies; every page names it, and _headers is untouched.
-    host="https://test-blog.chiefgyk3d.com"
+    host="https://chiefgyk3d.app"
     # feed_check <feed-file> <index.html> <post.html> <_headers>: prints each failure.
     feed_check() {
         python3 -I - "$1" "$host" 2>/dev/null <<'PY' || echo "feed: not a valid RSS 2.0 feed with the self link on /feed/index.xml and full bodies"

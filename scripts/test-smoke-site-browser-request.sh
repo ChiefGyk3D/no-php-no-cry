@@ -25,7 +25,7 @@ chmod +x "$work/bin/curl"
 failures=0
 run_case() {
     local label="$1" mode="$2" want="$3" out rc=0
-    out="$(PATH="$work/bin:$PATH" CURL_STUB_CSP="$csp" CURL_STUB_BEACON="$mode" SMOKE_ALLOW_HTTP=1 SMOKE_RETRIES=0 "$smoke" https://test-blog.chiefgyk3d.com "$pub" 2>&1)" || rc=$?
+    out="$(PATH="$work/bin:$PATH" CURL_STUB_CSP="$csp" CURL_STUB_BEACON="$mode" SMOKE_ALLOW_HTTP=1 SMOKE_RETRIES=0 "$smoke" https://chiefgyk3d.app "$pub" 2>&1)" || rc=$?
     if [[ "$want" == pass && $rc -eq 0 ]]; then
         echo "ok: $label"
     elif [[ "$want" != pass && $rc -eq 1 && "$out" == *"$want"* ]]; then
@@ -55,7 +55,7 @@ run_case "a module beacon with an inline body is rejected" inline-body "script-n
 # page that is not the home page has no beacon requirement.
 precursor_case() {
     local label="$1" mode="$2" want="$3" out rc=0
-    out="$(PATH="$work/bin:$PATH" CURL_STUB_CSP="$csp" CURL_STUB_BEACON=one CURL_STUB_PRECURSOR="$mode" SMOKE_ALLOW_HTTP=1 SMOKE_RETRIES=0 "$smoke" https://test-blog.chiefgyk3d.com "$pub" 2>&1)" || rc=$?
+    out="$(PATH="$work/bin:$PATH" CURL_STUB_CSP="$csp" CURL_STUB_BEACON=one CURL_STUB_PRECURSOR="$mode" SMOKE_ALLOW_HTTP=1 SMOKE_RETRIES=0 "$smoke" https://chiefgyk3d.app "$pub" 2>&1)" || rc=$?
     if [[ "$want" == pass && $rc -eq 0 ]]; then
         echo "ok: $label"
     elif [[ "$want" != pass && $rc -eq 1 && "$out" == *"$want"* ]]; then
@@ -104,7 +104,7 @@ precursor_case "a plain inline script is still rejected" alert "script-not-allow
 # else (a UTF-16 or UTF-32 BOM, a declared charset) must fail, not pass unseen.
 encoding_case() {
     local label="$1" encoding="$2" ctype="$3" want="$4" ctype2="${5:-}" out rc=0
-    out="$(PATH="$work/bin:$PATH" CURL_STUB_CSP="$csp" CURL_STUB_BEACON=one CURL_STUB_ENCODING="$encoding" CURL_STUB_CTYPE="$ctype" CURL_STUB_CTYPE2="$ctype2" SMOKE_ALLOW_HTTP=1 SMOKE_RETRIES=0 "$smoke" https://test-blog.chiefgyk3d.com "$pub" 2>&1)" || rc=$?
+    out="$(PATH="$work/bin:$PATH" CURL_STUB_CSP="$csp" CURL_STUB_BEACON=one CURL_STUB_ENCODING="$encoding" CURL_STUB_CTYPE="$ctype" CURL_STUB_CTYPE2="$ctype2" SMOKE_ALLOW_HTTP=1 SMOKE_RETRIES=0 "$smoke" https://chiefgyk3d.app "$pub" 2>&1)" || rc=$?
     if [[ "$want" == pass && $rc -eq 0 ]]; then
         echo "ok: $label"
     elif [[ "$want" != pass && $rc -eq 1 && "$out" == *"$want"* ]]; then

@@ -71,7 +71,7 @@ jobs:
       - name: Hugo is the pinned standard edition
         run: scripts/check-hugo-version.sh "$(tr -d '[:space:]' < .hugo-version)"
 
-      # test-blog is the staging site: noindex on every page and a robots.txt
+      # chiefgyk3d.app is the staging site: noindex on every page and a robots.txt
       # that disallows everything. At the apex cutover set this to production
       # (docs/cutover.md). Drafts are built here and only here: the dev host is
       # the review copy (noindex), production is built by the private pipeline
@@ -394,7 +394,7 @@ jobs:
     permissions:
       contents: read
     env:
-      SITE_URL: ${{ vars.SITE_URL || 'https://test-blog.chiefgyk3d.com' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://chiefgyk3d.app' }}
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:

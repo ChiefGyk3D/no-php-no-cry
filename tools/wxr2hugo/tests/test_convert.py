@@ -166,7 +166,7 @@ class BasicConversionTests(unittest.TestCase):
         self.assertEqual((self.out / "posts/first-post/pic.png").read_bytes(), PNG)
 
     def test_temp_host_links_rewritten_to_site_url(self):
-        self.assertIn("(https://test-blog.chiefgyk3d.com/team/)", self.post)
+        self.assertIn("(https://chiefgyk3d.app/team/)", self.post)
         everything = "\n".join(p.read_text() for p in self.out.rglob("*.md"))
         self.assertNotIn("bluehost", everything)
 
