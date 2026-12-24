@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Tests for scripts/check-public-assets.py: the real repository passes, and
-# scratch copies with a replaced placeholder, a missing placeholder, drift
-# against brand/approved-assets.txt, a missing manifest, an empty mapping,
-# unlisted static/brand/ files, symlinks, missing required entries, or a
-# diverged featured.png hash each fail loudly.
+# Tests for scripts/check-public-assets.py and scripts/gen-placeholder-assets.py:
+# the real repository passes, and scratch copies with a replaced placeholder, a
+# missing placeholder, drift against brand/approved-assets.txt, a missing
+# manifest, an empty mapping, unlisted static/brand/ files, symlinks, missing
+# required entries, a diverged featured.png hash, coordinated asset+manifest
+# edits, unpinned manifest additions, or symlinked generator paths each fail
+# closed.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tool="$root/scripts/check-public-assets.py"
+gen_tool="$root/scripts/gen-placeholder-assets.py"
 mkdir -p "$root/tmp"
 work="$(mktemp -d "$root/tmp/public-assets.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
@@ -240,6 +243,221 @@ data["placeholders"].pop("content/journal/the-modem-finally-survived-sleep/featu
 mpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 PY
 expect_fail "deleting a required journal featured header entry is caught" "required placeholder path is missing" "$work/drop-post-header"
+
+# 22. Coordinated edit replacing a post featured header AND updating BOTH
+# brand/public-placeholders.json and brand/approved-assets.txt (R1-01).
+mk_copy "$work/coord-post-header"
+printf 'private-post-header-coordinated' >"$work/coord-post-header/content/posts/my-ai-harness-is-the-shit/featured.webp"
+python3 -I - "$work/coord-post-header" "content/posts/my-ai-harness-is-the-shit/featured.webp" <<'PY'
+import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+rel = sys.argv[2]
+mpath = root / "brand/public-placeholders.json"
+apath = root / "brand/approved-assets.txt"
+digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+data = json.loads(mpath.read_text(encoding="utf-8"))
+data["placeholders"][rel] = digest
+mpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+lines = []
+for ln in apath.read_text(encoding="utf-8").splitlines():
+    if ln.startswith(rel + " | "):
+        parts = ln.split(" | ", 2)
+        parts[1] = digest
+        ln = " | ".join(parts)
+    lines.append(ln)
+apath.write_text("\n".join(lines) + "\n", encoding="utf-8")
+PY
+expect_fail "coordinated post header and manifest edit is caught" "pinned placeholder" "$work/coord-post-header"
+
+# 23. Coordinated edit replacing a journal featured header AND updating BOTH
+# brand/public-placeholders.json and brand/approved-assets.txt (R1-01).
+mk_copy "$work/coord-journal-header"
+printf 'private-journal-header-coordinated' >"$work/coord-journal-header/content/journal/running-key-rotation-through-doppler/featured.webp"
+python3 -I - "$work/coord-journal-header" "content/journal/running-key-rotation-through-doppler/featured.webp" <<'PY'
+import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+rel = sys.argv[2]
+mpath = root / "brand/public-placeholders.json"
+apath = root / "brand/approved-assets.txt"
+digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+data = json.loads(mpath.read_text(encoding="utf-8"))
+data["placeholders"][rel] = digest
+mpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+lines = []
+for ln in apath.read_text(encoding="utf-8").splitlines():
+    if ln.startswith(rel + " | "):
+        parts = ln.split(" | ", 2)
+        parts[1] = digest
+        ln = " | ".join(parts)
+    lines.append(ln)
+apath.write_text("\n".join(lines) + "\n", encoding="utf-8")
+PY
+expect_fail "coordinated journal header and manifest edit is caught" "pinned placeholder" "$work/coord-journal-header"
+
+# 24. Coordinated edit adding an unpinned file under static/brand/ to BOTH
+# brand/public-placeholders.json and brand/approved-assets.txt (R1-01).
+mk_copy "$work/coord-unpinned"
+printf 'unpinned-private-art' >"$work/coord-unpinned/static/brand/extra-private.png"
+python3 -I - "$work/coord-unpinned" "static/brand/extra-private.png" <<'PY'
+import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+rel = sys.argv[2]
+mpath = root / "brand/public-placeholders.json"
+apath = root / "brand/approved-assets.txt"
+digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+data = json.loads(mpath.read_text(encoding="utf-8"))
+data["placeholders"][rel] = digest
+mpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+with apath.open("a", encoding="utf-8") as fh:
+    fh.write(f"{rel} | {digest} | injected | test\n")
+PY
+expect_fail "coordinated unpinned static/brand/ addition is caught" "unpinned placeholder path" "$work/coord-unpinned"
+
+# 25. Generator refuses a pre-placed symlink at a featured.webp output path
+# without touching the external target (R1-02).
+mkdir -p "$work/gen-sym-target/brand" "$work/gen-sym-target/content/posts/my-ai-harness-is-the-shit"
+cp "$root/brand/tokens.json" "$work/gen-sym-target/brand/tokens.json"
+printf 'outside-sentinel-bytes' >"$work/outside-sentinel.txt"
+ln -s "$work/outside-sentinel.txt" "$work/gen-sym-target/content/posts/my-ai-harness-is-the-shit/featured.webp"
+gen_rc=0
+gen_out="$(python3 -I "$gen_tool" --out-root "$work/gen-sym-target" 2>&1)" || gen_rc=$?
+if [[ $gen_rc -eq 0 ]]; then
+    bad "generator symlink target check (expected failure, got exit 0)"
+elif ! grep -q -- "symlink" <<<"$gen_out"; then
+    bad "generator symlink target check (failed without 'symlink'): $gen_out"
+elif [[ "$(cat "$work/outside-sentinel.txt")" != "outside-sentinel-bytes" ]]; then
+    bad "generator modified external file through symlink target"
+else
+    ok "generator refuses symlinked featured.webp output without touching outside target"
+fi
+
+# 26. Generator refuses a symlinked parent directory along the output path
+# without writing into the outside directory (R1-02).
+mkdir -p "$work/gen-sym-dir/brand" "$work/gen-sym-dir/content/posts" "$work/outside-dir"
+cp "$root/brand/tokens.json" "$work/gen-sym-dir/brand/tokens.json"
+ln -s "$work/outside-dir" "$work/gen-sym-dir/content/posts/my-ai-harness-is-the-shit"
+gen_rc=0
+gen_out="$(python3 -I "$gen_tool" --out-root "$work/gen-sym-dir" 2>&1)" || gen_rc=$?
+if [[ $gen_rc -eq 0 ]]; then
+    bad "generator symlink parent dir check (expected failure, got exit 0)"
+elif ! grep -q -- "symlink" <<<"$gen_out"; then
+    bad "generator symlink parent dir check (failed without 'symlink'): $gen_out"
+elif [[ -n "$(find "$work/outside-dir" -mindepth 1 -print -quit)" ]]; then
+    bad "generator wrote files into outside directory through symlinked parent"
+else
+    ok "generator refuses symlinked parent directory without touching outside dir"
+fi
+
+# 27. Generator refuses a symlinked --out-root (including trailing slash and
+# nested subdirectory under a symlinked parent) (R1-02).
+mkdir -p "$work/outside-root/brand" "$work/outside-root/nested/brand"
+cp "$root/brand/tokens.json" "$work/outside-root/brand/tokens.json"
+cp "$root/brand/tokens.json" "$work/outside-root/nested/brand/tokens.json"
+ln -s "$work/outside-root" "$work/sym-out-root"
+gen_rc=0
+gen_out="$(python3 -I "$gen_tool" --out-root "$work/sym-out-root/" 2>&1)" || gen_rc=$?
+if [[ $gen_rc -eq 0 ]]; then
+    bad "generator symlink --out-root check (expected failure, got exit 0)"
+elif ! grep -q -- "symlink" <<<"$gen_out"; then
+    bad "generator symlink --out-root check (failed without 'symlink'): $gen_out"
+elif [[ -d "$work/outside-root/static" || -d "$work/outside-root/content" ]]; then
+    bad "generator created outputs through symlinked --out-root"
+else
+    ok "generator refuses symlinked --out-root without touching outside dir"
+fi
+gen_rc=0
+gen_out="$(python3 -I "$gen_tool" --out-root "$work/sym-out-root/nested" 2>&1)" || gen_rc=$?
+if [[ $gen_rc -eq 0 ]]; then
+    bad "generator nested symlink --out-root check (expected failure, got exit 0)"
+elif ! grep -q -- "symlink" <<<"$gen_out"; then
+    bad "generator nested symlink --out-root check (failed without 'symlink'): $gen_out"
+elif [[ -d "$work/outside-root/nested/static" || -d "$work/outside-root/nested/content" ]]; then
+    bad "generator created outputs through symlinked --out-root parent"
+else
+    ok "generator refuses symlinked parent component in --out-root"
+fi
+
+# 28. Direct confined writer checks (catches symlink/non-regular targets even
+# without preflight, and verifies atomic regular-file writes with no .tmp debris).
+if python3 -I - "$gen_tool" "$work" <<'PY'
+import importlib.util, os, pathlib, stat, sys
+
+tool_path = pathlib.Path(sys.argv[1])
+work = pathlib.Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("gen_placeholder_assets", tool_path)
+assert spec is not None and spec.loader is not None
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+base = work / "direct-writer"
+base.mkdir()
+outside_file = work / "direct-outside.txt"
+outside_file.write_text("unchanged", encoding="utf-8")
+outside_dir = work / "direct-outside-dir"
+outside_dir.mkdir()
+
+root_fd = mod.open_out_root(base)
+try:
+    # (a) Clean atomic write creates parent dirs and leaves no .tmp debris.
+    digest, size = mod.write_confined_bytes(
+        root_fd, "content/posts/sample/featured.webp", b"clean-bytes"
+    )
+    assert size == len(b"clean-bytes"), f"unexpected size {size}"
+    target = base / "content/posts/sample/featured.webp"
+    assert stat.S_ISREG(target.lstat().st_mode)
+    assert target.read_bytes() == b"clean-bytes"
+    leftovers = [p.name for p in target.parent.iterdir() if p.name != "featured.webp"]
+    assert not leftovers, f"leftover temp files: {leftovers}"
+
+    # (b) Direct write to pre-placed symlink target fails closed without modifying outside file.
+    sym_target = base / "content/posts/sample/sym.webp"
+    sym_target.symlink_to(outside_file)
+    try:
+        mod.write_confined_bytes(root_fd, "content/posts/sample/sym.webp", b"evil")
+    except SystemExit as exc:
+        assert "symlink" in str(exc), f"unexpected message: {exc}"
+    else:
+        raise AssertionError("write_confined_bytes allowed symlink target")
+    assert outside_file.read_text(encoding="utf-8") == "unchanged"
+
+    # (c) Direct write through symlinked parent dir fails closed without touching outside dir.
+    (base / "content/posts/symdir").symlink_to(outside_dir)
+    try:
+        mod.write_confined_bytes(root_fd, "content/posts/symdir/featured.webp", b"evil")
+    except SystemExit as exc:
+        assert "symlink" in str(exc), f"unexpected message: {exc}"
+    else:
+        raise AssertionError("write_confined_bytes allowed symlink parent dir")
+    assert not list(outside_dir.iterdir())
+finally:
+    os.close(root_fd)
+PY
+then
+    ok "confined atomic writer rejects symlinks directly and leaves no temp files"
+else
+    bad "confined atomic writer direct test failed"
+fi
+
+# 29. End-to-end clean generator run when Pillow is available.
+if python3 -I -c "import PIL" >/dev/null 2>&1; then
+    mkdir -p "$work/gen-clean/brand"
+    cp "$root/brand/tokens.json" "$work/gen-clean/brand/tokens.json"
+    if gen_clean_out="$(python3 -I "$gen_tool" --out-root "$work/gen-clean" 2>&1)"; then
+        gen_count="$(printf '%s\n' "$gen_clean_out" | wc -l)"
+        tmp_leftovers="$(find "$work/gen-clean" -name '.*.tmp' | wc -l)"
+        if [[ "$gen_count" -ne 25 ]]; then
+            bad "clean generator expected 25 output lines, got $gen_count"
+        elif [[ "$tmp_leftovers" -ne 0 ]]; then
+            bad "clean generator left $tmp_leftovers temporary file(s)"
+        elif ! cmp -s "$work/gen-clean/static/brand/og-card.png" "$work/gen-clean/content/posts/new-site-no-php/featured.png"; then
+            bad "clean generator featured.png does not match og-card.png"
+        else
+            ok "clean generator produces 25 regular files with zero temp leftovers"
+        fi
+    else
+        bad "clean generator failed: $gen_clean_out"
+    fi
+fi
 
 if ((failures > 0)); then
     printf '%d failure(s)\n' "$failures"
