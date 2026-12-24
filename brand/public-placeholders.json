@@ -1,0 +1,22 @@
+{
+  "note": "Public repository placeholder guard manifest (issue 371). These 17 paths ship neutral geometric placeholders in this public repository; ChiefGyk3D's personal mascot, portrait, and custom frame art live in a separate private repository and are overlaid during deploy. Checked by scripts/check-public-assets.py.",
+  "placeholders": {
+    "content/posts/new-site-no-php/featured.png": "79acc44d3e88a33f191ec2183e443eeb7968ccbbd654fbd40d3824f4c38c31a6",
+    "static/brand/apple-touch-icon-180.png": "203e498c7c29955f6be37525990c2c25a99968325b7d8b26b07544054f6c41b9",
+    "static/brand/favicon-192.png": "7a0081ad0c44cadcc6875672b50285a4856c6c96853030a124d930c21d3f634b",
+    "static/brand/favicon-32.png": "2c88dbd6af64b38a3b6e2f779cdc09a8b700ce9a806fdda499e08222ce4065f6",
+    "static/brand/favicon-512.png": "c300bad36b24b01cab5000c76a9abff95ea05ec57e56022b4225a53177f452f2",
+    "static/brand/frame-faithful-button-amber.svg": "e688b9de717018ff52bf803cd4264af63cd413d48aa630b6857ae19bd14cbd71",
+    "static/brand/frame-faithful-button.svg": "064b5f0d1744a6c2852c3c80af9e5186b22f8e361ce5c162eee2c2eccc466906",
+    "static/brand/frame-faithful-tile-hover.svg": "17c8d82e85ff8c9546f1ecdb91ba2447b379ff4b1afad36dbce16c6e4d2a5eed",
+    "static/brand/frame-faithful-tile.svg": "279d4597ecc81d63c6282d8886215bb4a48ff97a657c13530cecccf4852ec9a5",
+    "static/brand/mascot-128.webp": "424073910bf900577fd96f49e4a43bf96dcc689ff020c3f86695c6afb12a121b",
+    "static/brand/mascot-256.webp": "44c5597bc0bf23b9ad3e1eaadc8303c71f6d04c7b371582db6f9a1e50bedeeb5",
+    "static/brand/mascot-512.webp": "b68a2b3e03f483af59aa56d3345afe1bb1ee0d3636214b27e595e149bb75c60e",
+    "static/brand/og-card.png": "79acc44d3e88a33f191ec2183e443eeb7968ccbbd654fbd40d3824f4c38c31a6",
+    "static/brand/penguin-color.png": "c300bad36b24b01cab5000c76a9abff95ea05ec57e56022b4225a53177f452f2",
+    "static/brand/penguin-glyph.svg": "d9a9c89b3a77234db26f417d78b35198d4b67bff216f215c4c931cb47d294355",
+    "static/brand/portrait-320.webp": "c4bcbb08b6e19923cfa4c5be71301406b006c50431dac20e740ad2a08bbda8ee",
+    "static/brand/portrait-640.webp": "e54589958b4555fc9e027300162273093921d2e05bed09b518709fedb9779a07"
+  }
+}

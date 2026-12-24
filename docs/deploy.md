@@ -1,21 +1,39 @@
 # Deploying to Cloudflare Pages
 
-There are two deploys. This repository's own workflow (`.github/workflows/deploy.yml`,
-described below) publishes the dev host, `test-blog.chiefgyk3d.com`. The production site
-at the apex, live since 2026-11-10, is built and deployed from a separate private
-repository. See "Dev deploy versus the production pipeline" at the end of this page for how
-they differ. The rest of this page describes the dev deploy.
+There are two deploy modes in `.github/workflows/deploy.yml`, plus the separate
+production pipeline:
 
-`.github/workflows/deploy.yml` publishes the dev site to Cloudflare Pages. It runs
-on a push to `main` and on a manual run, never on a pull request. It is not a
-required check: `CI green` stays the only gate, and a pull request never needs
-a secret.
+1. **Private-assets dispatch mode (`PRIVATE_DEPLOY_ENABLED=true`, used for ChiefGyk3D's
+   dev host `test-blog.chiefgyk3d.com`):** this public repository ships only neutral
+   placeholder brand, portrait, and frame art (`brand/public-placeholders.json`).
+   After `build` and `gate` (`CI green`) pass on `main`, the `dispatch-private` job
+   sends a `workflow_dispatch` event with `site_sha` to the private assets repository.
+   That private workflow checks out this verified commit, overlays the real brand
+   assets, rebuilds and checks the site, and deploys `test-blog.chiefgyk3d.com` using
+   the existing auto-rotating Doppler Cloudflare credentials. Real brand assets never
+   appear in public repository history or public GitHub Actions artifacts.
+2. **Direct Cloudflare Pages deploy mode (`DEPLOY_ENABLED=true` with
+   `PRIVATE_DEPLOY_ENABLED` unset or not `true`, available for forks and
+   standalone deployments):** deploys the public repository build directly from
+   `deploy.yml` (`deploy` and `smoke` jobs) using your own Doppler Cloudflare
+   credentials and your own assets. When enabling `PRIVATE_DEPLOY_ENABLED`,
+   disable or unset `DEPLOY_ENABLED`; `deploy` is also guarded by
+   `vars.PRIVATE_DEPLOY_ENABLED != 'true'` so direct placeholder deploys never
+   race private-assets staging deploys.
+3. **Production pipeline (private repository):** builds and deploys the live apex
+   (`chiefgyk3d.com`, live since 2026-11-10) from a pinned commit of this repository.
+   See "Dev deploy versus the production pipeline" at the end of this page.
+
+`.github/workflows/deploy.yml` runs on a push to `main` and on a manual run, never on
+a pull request. It is not a required check: `CI green` stays the only gate, and a pull
+request never needs a secret.
 
 ## How a deploy works
 
 1. `build` installs the pinned Hugo (sha256 verified), builds, runs
    `scripts/check-output.sh` and `scripts/check-site-artifact.sh`, and uploads
-   `public/` as the `site` artifact. The artifact check fails on anything
+   `public/` (containing only public placeholder brand art) as the `site` artifact.
+   The artifact check fails on anything
    Cloudflare Pages treats as code or routing (`_worker.js`, a root
    `functions/` directory, any name beginning `_worker`), on a missing `_routes.json`, or one
    that is not the strict shape or differs byte for byte from
@@ -23,7 +41,8 @@ a secret.
    that differs byte for byte from `static/_headers`, and on a `_redirects`
    line that is not an internal `/from /to 301|302` rule (or more than 2000
    lines). CI runs it too.
-2. `gate` (default branch, deploy enabled) polls the GitHub check-runs API for
+2. `gate` (default branch, when either `DEPLOY_ENABLED == 'true'` or
+   `PRIVATE_DEPLOY_ENABLED == 'true'`) polls the GitHub check-runs API for
    the check run named `CI green` on this commit (`scripts/wait-for-ci-green.sh`).
    Only check runs of the GitHub Actions app count, and the newest one (by
    start time, then id) decides: success lets the deploy continue, any other
@@ -36,17 +55,33 @@ a secret.
    within 25 minutes fails. Override with `WAIT_TIMEOUT_SECONDS` and
    `POLL_INTERVAL_SECONDS` (defaults 1500 and 20). It needs only
    `checks: read`.
-3. `deploy` needs `build` and `gate`, and runs on the default branch only. It
-   downloads the artifact, installs Wrangler from the lockfile in `deploy/`
-   (`npm ci --ignore-scripts`, on Node 22, which Wrangler requires) and runs
-   `scripts/check-site-artifact.sh` on the download, all before any secret
-   exists. Then it fetches the credentials and runs `wrangler pages deploy`.
+3. `dispatch-private` (when `PRIVATE_DEPLOY_ENABLED == 'true'`, needs `build` and
+   `gate`, default branch only) runs `harden-runner` in `block` mode allowing only
+   `api.doppler.com:443`, `api.github.com:443`, `github.com:443`, and
+   `results-receiver.actions.githubusercontent.com:443`, checks out only
+   `scripts/dispatch-private-deploy.sh`, verifies the required repository variables
+   are set, fetches `PRIVATE_DEPLOY_DISPATCH_TOKEN` from a dedicated Doppler config
+   over OIDC using `export: outputs` and `required: "true"` (so the token never
+   enters `GITHUB_ENV` and reaches only the dispatch step), and POSTs
+   `{"ref":"<ref>","inputs":{"site_sha":"<sha>"}}` to the private repository's
+   `workflow_dispatch` endpoint (requiring HTTP 204).
+   `scripts/dispatch-private-deploy.sh` validates every variable (including
+   `GH_API_BASE`) before any network call and sends only the Authorization header
+   to `curl` via stdin (`-H @-`, with `--disable`), never on a command line.
+4. `deploy` (when `DEPLOY_ENABLED == 'true'` and `PRIVATE_DEPLOY_ENABLED != 'true'`,
+   needs `build` and `gate`, default branch only) downloads the artifact, installs
+   Wrangler from the lockfile in `deploy/` (`npm ci --ignore-scripts`, on Node 22,
+   which Wrangler requires) and runs `scripts/check-site-artifact.sh` on the
+   download, all before any secret exists. Then it checks that `DOPPLER_PROJECT`,
+   `DOPPLER_CONFIG`, and `DOPPLER_CLOUDFLARE_IDENTITY_ID` are set, fetches the
+   credentials, and runs `wrangler pages deploy`.
    Checked out: `deploy/`, `static/_headers` and two scripts. Repository code
    before the credentials load: `check-site-artifact.sh`. Repository code after:
    `scripts/ensure-pages-project.sh` only (two curl calls, the token and other
    inputs validated first, no package loaded). Dependabot bumps the lockfile
-   weekly. It is the only job with `id-token: write`.
-4. `smoke` runs `scripts/smoke-site.sh` against `SITE_URL`: on one page per
+   weekly.
+5. `smoke` (when direct `deploy` runs, needs `deploy`) runs
+   `scripts/smoke-site.sh` against `SITE_URL`: on one page per
    template (home, post, journal entry, lists, tag, category, feed, a missing
    page) the expected status, exactly one Content-Security-Policy equal to the
    one in `static/_headers`, and `nosniff`; the served bytes of each page read
@@ -63,19 +98,26 @@ Repository variables (Settings, Secrets and variables, Actions, Variables):
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `CLOUDFLARE_PAGES_PROJECT` | `no-php-no-cry` | Pages project name |
-| `DEPLOY_ENABLED` | unset (deploy skipped) | Set to `true` once credentials and the Pages project exist; until then pushes build but do not deploy |
-| `SITE_URL` | `https://test-blog.chiefgyk3d.com` | URL the smoke test checks |
-| `DOPPLER_PROJECT` | none (required) | Secrets project holding the deploy credentials (not a secret). Empty fails the deploy job |
-| `DOPPLER_CONFIG` | none (required) | Config inside that project (not a secret). Empty fails the deploy job |
-| `DOPPLER_CLOUDFLARE_IDENTITY_ID` | none | Doppler OIDC identity UUID for the deploy service account (not a secret). Separate from `DOPPLER_IDENTITY_ID`, which the CI callers use |
+| `PRIVATE_DEPLOY_ENABLED` | unset (dispatch skipped) | Set to `true` to trigger the private assets repository on verified `main` pushes. Disable or unset `DEPLOY_ENABLED` when enabling this mode |
+| `PRIVATE_ASSETS_REPO` | none (required when private dispatch is enabled) | `owner/repo` of the private assets repository |
+| `PRIVATE_ASSETS_WORKFLOW` | none (required when private dispatch is enabled) | Workflow filename (e.g. `deploy-staging.yml`) in the private repository |
+| `PRIVATE_ASSETS_REF` | `main` | Branch or tag ref to dispatch in the private repository |
+| `DOPPLER_DISPATCH_CONFIG` | none (required when private dispatch is enabled) | Dedicated Doppler branch config holding only `PRIVATE_DEPLOY_DISPATCH_TOKEN` |
+| `DOPPLER_DISPATCH_IDENTITY_ID` | none (required when private dispatch is enabled) | Doppler OIDC identity UUID for the dispatch service account (not a secret) |
+| `CLOUDFLARE_PAGES_PROJECT` | `no-php-no-cry` | Pages project name (direct `DEPLOY_ENABLED` mode) |
+| `DEPLOY_ENABLED` | unset (direct deploy skipped) | Set to `true` (with `PRIVATE_DEPLOY_ENABLED` unset or not `true`) for direct deploys from this repository (e.g. forks with their own assets) |
+| `SITE_URL` | `https://test-blog.chiefgyk3d.com` | URL the smoke test checks (direct `DEPLOY_ENABLED` mode) |
+| `DOPPLER_PROJECT` | none (required) | Secrets project holding the deploy or dispatch credentials (not a secret). Empty fails the job |
+| `DOPPLER_CONFIG` | none (required when direct deploy is enabled) | Config inside that project for Cloudflare Pages credentials (not a secret). Empty fails the deploy job |
+| `DOPPLER_CLOUDFLARE_IDENTITY_ID` | none (required when direct deploy is enabled) | Doppler OIDC identity UUID for the direct deploy service account (not a secret). Separate from `DOPPLER_IDENTITY_ID`, which the CI callers use. Empty fails the deploy job |
 
-The deploy job needs two values: `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID`. It takes them from Doppler only, over OIDC. No
-workflow reads a GitHub repository secret, and no document asks you to create
-one: credentials live in the secret manager and nowhere else. If Doppler does
-not supply both, the job fails with a message naming what is missing. Once
-`DEPLOY_ENABLED` is `true` it never skips silently.
+The direct `deploy` job needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`,
+and the `dispatch-private` job needs `PRIVATE_DEPLOY_DISPATCH_TOKEN` (a fine-grained
+GitHub token with `Actions: write` scoped strictly to the private assets repository).
+Both jobs take their credentials from Doppler only, over OIDC. No workflow reads a
+GitHub repository secret, and no document asks you to create one: credentials live in
+the secret manager and nowhere else. If Doppler does not supply the required value,
+the job fails loudly naming what is missing. Once enabled, neither job skips silently.
 
 ## Cloudflare setup
 
@@ -173,6 +215,14 @@ Doppler service account, the identity, or any token.
    and never one that matches `:pull_request`.
 4. Copy the identity UUID (not a secret) into the repository variable
    `DOPPLER_CLOUDFLARE_IDENTITY_ID`.
+   For private-assets staging dispatch mode (`PRIVATE_DEPLOY_ENABLED=true`),
+   create a separate dedicated branch config (`DOPPLER_DISPATCH_CONFIG`) holding
+   only `PRIVATE_DEPLOY_DISPATCH_TOKEN`, plus its own Doppler service account
+   and OIDC identity (`DOPPLER_DISPATCH_IDENTITY_ID`) with the immutable subject
+   above and the `job_workflow_ref` custom claim pinned to
+   `ChiefGyk3D/no-php-no-cry/.github/workflows/deploy.yml@refs/heads/main` so
+   only this workflow on `main` can mint the dispatch token. Disable or unset
+   `DEPLOY_ENABLED` when enabling `PRIVATE_DEPLOY_ENABLED`.
 5. There is no token fallback. The workflow does not read a Doppler service
    token or any other GitHub secret. If OIDC is broken, fix the identity (the
    subject and the variable above) rather than storing a long-lived credential
@@ -184,9 +234,13 @@ The Doppler action fetches only on the default branch, a tag, or a schedule.
 
 ## Forks
 
-A fork needs its own secret-manager project and OIDC identity, set up as above.
-There is no GitHub secret alternative. If you fork under another name, change
-the OIDC subject and `SITE_URL` to match.
+A fork ships with clean placeholder brand, portrait, and frame art out of the
+box (`brand/public-placeholders.json`). Replace those placeholders with your
+own artwork, update `brand/approved-assets.txt` and `brand/public-placeholders.json`,
+and use direct deploy mode (`DEPLOY_ENABLED=true`) with your own secret-manager
+project and OIDC identity as described above. There is no GitHub secret
+alternative. If you fork under another name, change the OIDC subject and
+`SITE_URL` to match.
 
 ## Checking and rolling back
 
@@ -195,10 +249,13 @@ the OIDC subject and `SITE_URL` to match.
 - Roll back in the Cloudflare dashboard (project, Deployments, a previous
   deployment, Rollback to this deployment), or revert on `main` and let the
   workflow redeploy.
-- Egress hardening: the `deploy` job, the only one with credentials, runs
-  harden-runner in `block` mode with an explicit allow-list in
-  `.github/workflows/deploy.yml` (`allowed-endpoints`). The list is unmeasured:
-  it is what the steps are known to reach. If the first run fails with a
+- Egress hardening: both credentialed jobs (`dispatch-private` and `deploy`)
+  run harden-runner in `block` mode with explicit allow-lists in
+  `.github/workflows/deploy.yml` (`allowed-endpoints`). The lists are unmeasured:
+  they cover what each job's steps are known to reach (`api.doppler.com:443`,
+  `api.github.com:443`, `github.com:443`, and
+  `results-receiver.actions.githubusercontent.com:443` in `dispatch-private`,
+  plus Cloudflare and npm endpoints in `deploy`). If the first run fails with a
   blocked connection, nothing was sent; the harden-runner log (and the job's
   Insights tab) names the host. To add one: put `host:443` in
   `allowed-endpoints` (space-separated, no wildcards, a newline-separated list
@@ -215,15 +272,15 @@ every host, so nothing reads a draft from a feed.
 
 ## Dev deploy versus the production pipeline
 
-| | Dev deploy (this repository) | Production pipeline (private repository) |
+| | Dev deploy (public trigger + private overlay, or direct fork deploy) | Production pipeline (private repository) |
 |---|---|---|
 | Host | `test-blog.chiefgyk3d.com`, noindex | the apex, indexable |
 | Source | the commit pushed to `main` here | one commit of this repository, named by a pin file |
-| Trigger | push to `main`, or by hand | a change to the pin, reviewed as a diff in that repository |
+| Trigger | push to `main`, or by hand (`dispatch-private` triggers `deploy-staging.yml` in the private assets repo when `PRIVATE_DEPLOY_ENABLED=true`; forks can run direct `deploy` with `DEPLOY_ENABLED=true` and `PRIVATE_DEPLOY_ENABLED` unset) | a change to the pin, reviewed as a diff in that repository |
 | Gate | `CI green` on the exact commit (`scripts/wait-for-ci-green.sh`) | the pin names a commit that passed CI here |
-| Build and validate | `build` job, no credentials, then re-check in `deploy` before secrets | build with no credentials, then validate the output as inert data in a separate step that holds no credentials |
-| Deploy | the credentialed `deploy` job | a credentialed step after validation, to its own Pages project |
-| Credentials | dev config of this product's secrets project, own service account and identity | the production tier has its own service account and identity; none is shared with dev |
+| Build and validate | public `build` checks the placeholder site with no credentials; private staging workflow overlays real brand assets, rebuilds, and validates before credentials load (or direct `deploy` re-checks the artifact before secrets) | build with no credentials, then validate the output as inert data in a separate step that holds no credentials |
+| Deploy | `dispatch-private` triggers the private staging workflow to publish `test-blog.chiefgyk3d.com` (or direct `deploy` for forks) | a credentialed step after validation, to its own Pages project |
+| Credentials | dedicated Doppler dispatch config/identity (`PRIVATE_DEPLOY_DISPATCH_TOKEN` via `export: outputs`) in public `dispatch-private`; dev Cloudflare config/identity in the private staging workflow (or direct `deploy` for forks) | the production tier has its own service account and identity; none is shared with dev |
 | Rollback | dashboard rollback, or revert on `main` | revert the pin |
 
 The same checks run on both: `scripts/check-output.sh` and `scripts/check-site-artifact.sh`

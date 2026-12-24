@@ -50,6 +50,10 @@ for entry in /scripts/artifact-rules.sh /copy.js.sha256 /search.js.sha256 /stati
     expect_missing "deploy without $entry" "$work/wf.yml" "$root" "deploy: ${entry#/}"
 done
 
+# The sparse list of the dispatch-private job, minus its dispatch script.
+sed 's#sparse-checkout: /scripts/dispatch-private-deploy.sh#sparse-checkout: /README.md#' "$wf" >"$work/wf-dispatch.yml"
+expect_missing "dispatch-private without /scripts/dispatch-private-deploy.sh" "$work/wf-dispatch.yml" "$root" "dispatch-private: scripts/dispatch-private-deploy.sh"
+
 # A script that sources a file nobody listed.
 fake="$work/root"
 mkdir -p "$fake/scripts" "$fake/static"

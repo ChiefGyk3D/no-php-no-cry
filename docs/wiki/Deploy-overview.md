@@ -31,26 +31,36 @@ it exactly.
 `.github/workflows/deploy.yml` runs on a push to `main` and by hand, never on a
 pull request, and is not a required check.
 
-1. **build** installs the pinned Hugo, builds, runs
-   `scripts/check-output.sh` and `scripts/check-site-artifact.sh`, and uploads
-   `public/` as an artifact.
+1. **build** installs the pinned Hugo, builds with the public placeholder brand
+   assets, runs `scripts/check-output.sh` and `scripts/check-site-artifact.sh`,
+   and uploads `public/` as an artifact.
 2. **gate** waits for the `CI green` check run on the same commit
-   (`scripts/wait-for-ci-green.sh`). Only a success continues; a newer failure
-   always beats an older success; no result within 25 minutes fails.
-3. **deploy** downloads the artifact, installs Wrangler from the lockfile in
-   `deploy/` with install scripts off, re-checks the artifact, and only then
-   fetches the Cloudflare credentials and runs `wrangler pages deploy`. This is
-   the only job with credentials. Cloudflare Pages is used as a direct upload of
-   a prebuilt folder, and the project is created by CI if it does not exist
-   (`scripts/ensure-pages-project.sh`).
-4. **smoke** runs `scripts/smoke-site.sh` against the live address: the expected
-   status, exactly one Content Security Policy equal to the committed one and
-   `nosniff` on one page per template, the pinned scripts against their hashes,
-   and one 301 from the built `_redirects`.
+   (`scripts/wait-for-ci-green.sh`) when either `PRIVATE_DEPLOY_ENABLED` or
+   `DEPLOY_ENABLED` is `true`. Only a success continues; a newer failure always
+   beats an older success; no result within 25 minutes fails.
+3. **dispatch-private** (when `PRIVATE_DEPLOY_ENABLED` is `true`, used for
+   ChiefGyk3D's dev host) fetches a fine-grained dispatch token from a dedicated
+   Doppler config over OIDC and calls `scripts/dispatch-private-deploy.sh` to
+   trigger a `workflow_dispatch` run in the private assets repository for the
+   verified `github.sha`. The private workflow overlays ChiefGyk3D's real brand,
+   portrait, and frame art and deploys `test-blog.chiefgyk3d.com` using the
+   existing auto-rotating Doppler Cloudflare credentials so private artwork
+   never appears in public Actions artifacts.
+4. **deploy** (when `DEPLOY_ENABLED` is `true` and `PRIVATE_DEPLOY_ENABLED` is
+   not `true`, for forks or direct deploys)
+   downloads the artifact, installs Wrangler from the lockfile in `deploy/` with
+   install scripts off, re-checks the artifact, and only then fetches the
+   Cloudflare credentials and runs `wrangler pages deploy`. Cloudflare Pages is
+   used as a direct upload of a prebuilt folder, and the project is created by
+   CI if it does not exist (`scripts/ensure-pages-project.sh`).
+5. **smoke** (after direct `deploy`) runs `scripts/smoke-site.sh` against the
+   live address: the expected status, exactly one Content Security Policy equal
+   to the committed one and `nosniff` on one page per template, the pinned
+   scripts against their hashes, and one 301 from the built `_redirects`.
 
-The deploy job is skipped until the repository variable `DEPLOY_ENABLED` is
-`true`; until then pushes build but do not deploy. After that it never skips
-silently.
+Both deploy paths are opt-in via repository variables (`PRIVATE_DEPLOY_ENABLED`
+or `DEPLOY_ENABLED`). Until one is `true`, pushes build but do not deploy. After
+that neither skips silently.
 
 ## Dev deploy versus production
 
@@ -69,12 +79,17 @@ cutover record, lessons and rollback are in
 
 ## Credentials
 
-The deploy job needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. It reads
-them from the secrets manager over OIDC and from nowhere else: no GitHub
-repository secret is read or recommended. The token is a user token with exactly
-one permission (Cloudflare Pages: Edit). Never put either value in the
-repository, in an issue or in a log. If you fork, change the OIDC subject and
-`SITE_URL` to match your repository.
+In private-assets staging dispatch mode (`PRIVATE_DEPLOY_ENABLED=true`),
+`dispatch-private` needs `PRIVATE_DEPLOY_DISPATCH_TOKEN` (a fine-grained GitHub
+token with `Actions: write` scoped to the private assets repository), fetched
+over OIDC via `export: outputs` from a dedicated Doppler config so it never
+enters `GITHUB_ENV`. In direct deploy mode (`DEPLOY_ENABLED=true`), the `deploy`
+job needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (a user token with
+Cloudflare Pages: Edit). Both jobs read their credentials from the secrets
+manager over OIDC and from nowhere else: no GitHub repository secret is read or
+recommended. Never put any credential value in the repository, in an issue or in
+a log. If you fork, change the OIDC subject and `SITE_URL` to match your
+repository.
 
 ## Roll back
 
