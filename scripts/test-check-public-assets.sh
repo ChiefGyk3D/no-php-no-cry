@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Tests for scripts/check-public-assets.py: the real repository passes, and
 # scratch copies with a replaced placeholder, a missing placeholder, drift
-# against brand/approved-assets.txt, a missing manifest, or an empty mapping
-# each fail loudly.
+# against brand/approved-assets.txt, a missing manifest, an empty mapping,
+# unlisted static/brand/ files, symlinks, missing required entries, or a
+# diverged featured.png hash each fail loudly.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -129,6 +130,70 @@ expect_fail "duplicate entry in approved-assets.txt is caught" "duplicate path" 
 mk_copy "$work/malformed-approved"
 printf 'static/brand/bad-line-without-delimiters\n' >>"$work/malformed-approved/brand/approved-assets.txt"
 expect_fail "malformed line in approved-assets.txt is caught" "malformed" "$work/malformed-approved"
+
+# 14. Deleting content/posts/new-site-no-php/featured.png from
+# brand/public-placeholders.json even after updating approved-assets.txt (R1-07).
+mk_copy "$work/drop-featured"
+printf 'private-featured-art-bytes' >"$work/drop-featured/content/posts/new-site-no-php/featured.png"
+python3 -I - "$work/drop-featured" <<'PY'
+import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+mpath = root / "brand/public-placeholders.json"
+apath = root / "brand/approved-assets.txt"
+rel = "content/posts/new-site-no-php/featured.png"
+fpath = root / rel
+data = json.loads(mpath.read_text(encoding="utf-8"))
+data["placeholders"].pop(rel)
+mpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+digest = hashlib.sha256(fpath.read_bytes()).hexdigest()
+lines = []
+for ln in apath.read_text(encoding="utf-8").splitlines():
+    if ln.startswith(rel + " | "):
+        parts = ln.split(" | ", 2)
+        parts[1] = digest
+        ln = " | ".join(parts)
+    lines.append(ln)
+apath.write_text("\n".join(lines) + "\n", encoding="utf-8")
+PY
+expect_fail "deleting featured.png from public-placeholders.json is caught" "required placeholder path is missing" "$work/drop-featured"
+
+# 15. Deleting a required static/brand/ entry from brand/public-placeholders.json.
+mk_copy "$work/drop-brand-entry"
+rm "$work/drop-brand-entry/static/brand/portrait-320.webp"
+python3 -I - "$work/drop-brand-entry/brand/public-placeholders.json" <<'PY'
+import json, pathlib, sys
+mpath = pathlib.Path(sys.argv[1])
+data = json.loads(mpath.read_text(encoding="utf-8"))
+data["placeholders"].pop("static/brand/portrait-320.webp")
+mpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+expect_fail "deleting a required static/brand/ entry is caught" "required placeholder path is missing" "$work/drop-brand-entry"
+
+# 16. Diverging content/posts/new-site-no-php/featured.png hash from
+# static/brand/og-card.png (even when both manifests are updated to match).
+mk_copy "$work/diverge-featured"
+printf 'diverged-featured-art-bytes' >"$work/diverge-featured/content/posts/new-site-no-php/featured.png"
+python3 -I - "$work/diverge-featured" <<'PY'
+import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+mpath = root / "brand/public-placeholders.json"
+apath = root / "brand/approved-assets.txt"
+rel = "content/posts/new-site-no-php/featured.png"
+fpath = root / rel
+digest = hashlib.sha256(fpath.read_bytes()).hexdigest()
+data = json.loads(mpath.read_text(encoding="utf-8"))
+data["placeholders"][rel] = digest
+mpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+lines = []
+for ln in apath.read_text(encoding="utf-8").splitlines():
+    if ln.startswith(rel + " | "):
+        parts = ln.split(" | ", 2)
+        parts[1] = digest
+        ln = " | ".join(parts)
+    lines.append(ln)
+apath.write_text("\n".join(lines) + "\n", encoding="utf-8")
+PY
+expect_fail "diverging featured.png hash from og-card.png is caught" "does not match static/brand/og-card.png" "$work/diverge-featured"
 
 if ((failures > 0)); then
     printf '%d failure(s)\n' "$failures"

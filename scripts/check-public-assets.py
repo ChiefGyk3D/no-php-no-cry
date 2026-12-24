@@ -9,8 +9,12 @@ Reads brand/public-placeholders.json and verifies that:
   2. brand/approved-assets.txt has no malformed lines or duplicate paths,
   3. every listed placeholder path stays inside repo-root with no symlink in
      any path component, exists as a regular file, matches its expected public
-     placeholder SHA-256 on disk, and matches brand/approved-assets.txt, and
-  4. every file under static/brand/ (excluding static/brand/icons/ and
+     placeholder SHA-256 on disk, and matches brand/approved-assets.txt,
+  4. every required placeholder path in REQUIRED_PLACEHOLDER_PATHS is present
+     in brand/public-placeholders.json,
+  5. content/posts/new-site-no-php/featured.png matches
+     static/brand/og-card.png (same SHA-256 hash), and
+  6. every file under static/brand/ (excluding static/brand/icons/ and
      static/brand/share/) is listed in brand/public-placeholders.json.
 
 Fails loudly if a real private brand asset, unlisted brand file, symlink, or
@@ -28,6 +32,29 @@ import sys
 
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 EXCLUDED_BRAND_SUBDIRS = frozenset({"icons", "share"})
+POST_FEATURED_PATH = "content/posts/new-site-no-php/featured.png"
+OG_CARD_PATH = "static/brand/og-card.png"
+REQUIRED_PLACEHOLDER_PATHS = frozenset(
+    {
+        POST_FEATURED_PATH,
+        "static/brand/apple-touch-icon-180.png",
+        "static/brand/favicon-192.png",
+        "static/brand/favicon-32.png",
+        "static/brand/favicon-512.png",
+        "static/brand/frame-faithful-button-amber.svg",
+        "static/brand/frame-faithful-button.svg",
+        "static/brand/frame-faithful-tile-hover.svg",
+        "static/brand/frame-faithful-tile.svg",
+        "static/brand/mascot-128.webp",
+        "static/brand/mascot-256.webp",
+        "static/brand/mascot-512.webp",
+        OG_CARD_PATH,
+        "static/brand/penguin-color.png",
+        "static/brand/penguin-glyph.svg",
+        "static/brand/portrait-320.webp",
+        "static/brand/portrait-640.webp",
+    }
+)
 
 
 def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -165,9 +192,21 @@ def main(argv: list[str]) -> int:
         print("brand/public-placeholders.json has no placeholders mapping")
         return 1
 
-    approved, approved_errors = parse_approved(approved_path)
+    try:
+        approved, approved_errors = parse_approved(approved_path)
+    except (OSError, ValueError) as exc:
+        print(f"could not read brand/approved-assets.txt: {exc}")
+        return 1
     findings: list[str] = list(approved_errors)
     root_real = os.path.realpath(root)
+    actual_hashes: dict[str, str] = {}
+
+    for req in sorted(REQUIRED_PLACEHOLDER_PATHS):
+        if req not in placeholders:
+            findings.append(
+                f"{req}: required placeholder path is missing from "
+                "brand/public-placeholders.json"
+            )
 
     for rel, want in sorted(placeholders.items()):
         if not is_valid_relpath(rel):
@@ -202,6 +241,7 @@ def main(argv: list[str]) -> int:
             continue
 
         actual = sha256_file(target)
+        actual_hashes[rel] = actual
         if actual != want:
             findings.append(
                 f"{rel}: sha256 mismatch against public placeholder (expected {want}, file {actual}; "
@@ -216,6 +256,32 @@ def main(argv: list[str]) -> int:
                 f"{rel}: sha256 mismatch between brand/public-placeholders.json ({want}) "
                 f"and brand/approved-assets.txt ({manifest_sha})"
             )
+
+    featured_want = placeholders.get(POST_FEATURED_PATH)
+    og_want = placeholders.get(OG_CARD_PATH)
+    if (
+        isinstance(featured_want, str)
+        and isinstance(og_want, str)
+        and HEX64_RE.fullmatch(featured_want)
+        and HEX64_RE.fullmatch(og_want)
+        and featured_want != og_want
+    ):
+        findings.append(
+            f"{POST_FEATURED_PATH}: manifest sha256 ({featured_want}) "
+            f"does not match {OG_CARD_PATH} ({og_want})"
+        )
+
+    featured_actual = actual_hashes.get(POST_FEATURED_PATH)
+    og_actual = actual_hashes.get(OG_CARD_PATH)
+    if (
+        featured_actual is not None
+        and og_actual is not None
+        and featured_actual != og_actual
+    ):
+        findings.append(
+            f"{POST_FEATURED_PATH}: file sha256 ({featured_actual}) "
+            f"does not match {OG_CARD_PATH} ({og_actual})"
+        )
 
     brand_rel = pathlib.PurePosixPath("static/brand")
     brand_sym = find_symlink_component(root, brand_rel)
