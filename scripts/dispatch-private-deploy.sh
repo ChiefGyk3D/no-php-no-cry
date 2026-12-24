@@ -46,8 +46,9 @@ if [[ ! "$SITE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
     echo "::error title=Private deploy dispatch::SITE_SHA is not a 40-character lowercase hex SHA"
     exit 1
 fi
-if [[ ! "$PRIVATE_DEPLOY_DISPATCH_TOKEN" =~ ^[A-Za-z0-9_.-]{20,300}$ ]]; then
-    echo "::error title=Private deploy dispatch::the dispatch token is not 20 to 300 characters of letters, digits, underscore, dot and hyphen"
+if ! ((${#PRIVATE_DEPLOY_DISPATCH_TOKEN} >= 20 && ${#PRIVATE_DEPLOY_DISPATCH_TOKEN} <= 4096)) ||
+    [[ ! "$PRIVATE_DEPLOY_DISPATCH_TOKEN" =~ ^[A-Za-z0-9._~+/=-]+$ ]]; then
+    echo "::error title=Private deploy dispatch::the dispatch token must be 20 to 4096 RFC 6750 b64token characters ([A-Za-z0-9._~+/=-])"
     exit 1
 fi
 

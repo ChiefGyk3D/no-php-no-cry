@@ -162,13 +162,16 @@ good20="abcdefghij0123456789"
 n=0
 for bad in \
     "${good20}\"" \
+    "${good20}'quote" \
+    "${good20}:colon" \
     "${good20}"$'\r' \
     "${good20}"$'\n' \
+    "${good20}"$'\x1b'"esc" \
+    "${good20}"$'\t'"tab" \
     "${good20}\""$'\n''url = "http://127.0.0.1:1/x"' \
     "${good20} more" \
     "${good20:0:19}" \
-    "${good20}/slash" \
-    "$(python3 -I -c 'print("a" * 301)')"; do
+    "$(python3 -I -c 'print("a" * 4097)')"; do
     n=$((n + 1))
     run PRIVATE_DEPLOY_DISPATCH_TOKEN="$bad"
     [[ "$rc" -ne 0 ]] || fail "hostile token case $n must fail"
@@ -182,12 +185,24 @@ for bad in \
 done
 echo "ok: $n hostile tokens rejected with no request and no echo"
 
-# 6. Boundary token lengths (20 and 300 chars) succeed.
+# 6. Boundary token lengths (20 and 4096 chars) succeed.
 start_server 204
 run PRIVATE_DEPLOY_DISPATCH_TOKEN="$good20"
 [[ "$rc" -eq 0 ]] || fail "20-char token should pass"
-run PRIVATE_DEPLOY_DISPATCH_TOKEN="$(python3 -I -c 'print("a" * 300)')"
-[[ "$rc" -eq 0 ]] || fail "300-char token should pass"
-echo "ok: boundary token lengths accepted"
+tok4096="$(python3 -I -c 'print("a" * 4096)')"
+run PRIVATE_DEPLOY_DISPATCH_TOKEN="$tok4096"
+[[ "$rc" -eq 0 ]] || fail "4096-char token should pass"
+grep -qF "auth=Bearer $tok4096 " "$work/requests" || fail "4096-char token not forwarded intact"
+! grep -qF "$tok4096" "$work/out" || fail "4096-char token leaked into stdout/stderr"
+echo "ok: boundary token lengths (20 and 4096) accepted"
+
+# 7. RFC 6750 b64token characters (+, /, =, ~) succeed and never echo.
+start_server 204
+b64token="synthetic-b64_0123+4567/89ab~cdef.=="
+run PRIVATE_DEPLOY_DISPATCH_TOKEN="$b64token"
+[[ "$rc" -eq 0 ]] || fail "b64token with +/=~ should pass (rc=$rc)"
+grep -qF "auth=Bearer $b64token " "$work/requests" || fail "b64token not forwarded intact"
+! grep -qF "$b64token" "$work/out" || fail "b64token leaked into stdout/stderr"
+echo "ok: RFC 6750 b64token characters (+/=~) accepted"
 
 echo "all dispatch-private-deploy tests passed"
