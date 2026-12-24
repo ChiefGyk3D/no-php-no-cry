@@ -31,7 +31,19 @@ for line in text[jobs_start + 7 :].splitlines():
     elif cur is not None:
         job_bodies[cur].append(line)
 
-def check_job(job_name, want_config, want_identity, want_names, required_guards):
+def check_job(
+    job_name,
+    want_config,
+    want_identity,
+    want_names,
+    required_guards,
+    *,
+    want_export=None,
+    want_required=None,
+    forbid_env_token=None,
+    require_output_expr=None,
+    require_if_substr=None,
+):
     errs = []
     if job_name not in job_bodies:
         return [f"missing job {job_name}"]
@@ -52,6 +64,22 @@ def check_job(job_name, want_config, want_identity, want_names, required_guards)
     names = val("names")
     if names is None or sorted(re.split(r"[,\s]+", names.strip("'\""))) != sorted(want_names):
         errs.append(f"{job_name}: names is not exactly {want_names}")
+    if want_export is not None:
+        exp = val("export")
+        if exp is None or exp.strip("'\"") != want_export:
+            errs.append(f"{job_name}: export is not {want_export}")
+    if want_required is not None:
+        req = val("required")
+        if req is None or req.strip("'\"") != want_required:
+            errs.append(f"{job_name}: required is not {want_required}")
+    if forbid_env_token is not None and f"env.{forbid_env_token}" in body:
+        errs.append(f"{job_name}: must not read env.{forbid_env_token}")
+    if require_output_expr is not None and require_output_expr not in body:
+        errs.append(f"{job_name}: missing {require_output_expr}")
+    if require_if_substr is not None:
+        m_if = re.search(r"^\s+if:\s*(.+)$", body, re.M)
+        if not m_if or require_if_substr not in m_if.group(1):
+            errs.append(f"{job_name}: job if condition missing {require_if_substr}")
     for var in required_guards:
         if f'-z "${{{var}:-}}"' not in body:
             errs.append(f"{job_name}: no empty-variable guard for {var}")
@@ -63,7 +91,8 @@ errs += check_job(
     "${{ vars.DOPPLER_CONFIG }}",
     "${{ vars.DOPPLER_CLOUDFLARE_IDENTITY_ID }}",
     ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"],
-    ["DOPPLER_PROJECT", "DOPPLER_CONFIG"],
+    ["DOPPLER_PROJECT", "DOPPLER_CONFIG", "DOPPLER_CLOUDFLARE_IDENTITY_ID"],
+    require_if_substr="vars.PRIVATE_DEPLOY_ENABLED != 'true'",
 )
 errs += check_job(
     "dispatch-private",
@@ -77,6 +106,10 @@ errs += check_job(
         "PRIVATE_ASSETS_REPO",
         "PRIVATE_ASSETS_WORKFLOW",
     ],
+    want_export="outputs",
+    want_required="true",
+    forbid_env_token="PRIVATE_DEPLOY_DISPATCH_TOKEN",
+    require_output_expr="fromJSON(steps.doppler.outputs.secrets).PRIVATE_DEPLOY_DISPATCH_TOKEN",
 )
 if errs:
     sys.exit("; ".join(errs))
@@ -117,8 +150,16 @@ mutate wide-dispatch-names 's/^(\s+names:)\s*PRIVATE_DEPLOY_DISPATCH_TOKEN/\1 PR
 expect fail "a wider dispatch names list fails" "$work/wide-dispatch-names.yml"
 mutate no-guard 's/-z "\$\{DOPPLER_PROJECT:-\}"/-n "${DOPPLER_PROJECT:-}"/'
 expect fail "a missing empty-variable guard fails" "$work/no-guard.yml"
+mutate no-cf-id-guard 's/-z "\$\{DOPPLER_CLOUDFLARE_IDENTITY_ID:-\}"/-n "${DOPPLER_CLOUDFLARE_IDENTITY_ID:-}"/'
+expect fail "a missing deploy identity-id empty-variable guard fails" "$work/no-cf-id-guard.yml"
 mutate no-dispatch-guard 's/-z "\$\{DOPPLER_DISPATCH_CONFIG:-\}"/-n "${DOPPLER_DISPATCH_CONFIG:-}"/'
 expect fail "a missing dispatch empty-variable guard fails" "$work/no-dispatch-guard.yml"
+mutate dispatch-env-export 's/^(\s+export:)\s*outputs/\1 env/'
+expect fail "dispatch-private with export: env fails" "$work/dispatch-env-export.yml"
+mutate dispatch-no-required '/^\s+required:\s*"true"/d'
+expect fail "dispatch-private without required: true fails" "$work/dispatch-no-required.yml"
+mutate no-mutual-exclusion "s/ && vars\.PRIVATE_DEPLOY_ENABLED != 'true'//"
+expect fail "deploy without PRIVATE_DEPLOY_ENABLED mutual exclusion fails" "$work/no-mutual-exclusion.yml"
 
 # claims_ok <file>...: the names input is an export allow-list, not a fetch
 # filter (the action reads the whole config). No workflow comment, doc or

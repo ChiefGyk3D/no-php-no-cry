@@ -29,6 +29,7 @@ import hashlib
 import json
 import math
 import pathlib
+import re
 import sys
 
 from PIL import Image, ImageDraw
@@ -36,13 +37,21 @@ from PIL import Image, ImageDraw
 MASCOT_SIZES = (128, 256, 512)
 PORTRAIT_SIZES = (320, 640)
 FAVICON_SIZES = (32, 192, 512)
+HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
 def sha256(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def validate_hex_color(name: str, value: object) -> str:
+    if not isinstance(value, str) or not HEX_COLOR_RE.fullmatch(value):
+        sys.exit(f"invalid hex color for token {name!r}: {value!r}")
+    return value
+
+
 def hex_rgb(value: str) -> tuple[int, int, int]:
+    validate_hex_color("color", value)
     return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
 
 
@@ -104,6 +113,7 @@ def draw_emblem_rgba(
 
 def make_glyph_svg(accent_hex: str) -> str:
     """Single-color 500x500 geometric SVG glyph (no script, style, text, or href)."""
+    validate_hex_color("accent", accent_hex)
     cx, cy = 250.0, 250.0
 
     def poly_d(pts: list[tuple[float, float]]) -> str:
@@ -240,10 +250,14 @@ def main() -> int:
 
     tokens = json.loads(tokens_path.read_text(encoding="utf-8"))
     flat = {k: v for g in tokens["groups"] for k, v in g["tokens"].items()}
-    ground = hex_rgb(flat["bg"])
-    surface = hex_rgb(flat["surface"])
-    amber = hex_rgb(flat["accent"])
-    gray = hex_rgb(flat["gray"])
+    bg_hex = validate_hex_color("bg", flat.get("bg"))
+    surface_hex = validate_hex_color("surface", flat.get("surface"))
+    accent_hex = validate_hex_color("accent", flat.get("accent"))
+    gray_hex = validate_hex_color("gray", flat.get("gray"))
+    ground = hex_rgb(bg_hex)
+    surface = hex_rgb(surface_hex)
+    amber = hex_rgb(accent_hex)
+    gray = hex_rgb(gray_hex)
 
     brand_dir = root / "static/brand"
     brand_dir.mkdir(parents=True, exist_ok=True)
@@ -259,7 +273,7 @@ def main() -> int:
     outputs.append(p_color)
 
     p_glyph = brand_dir / "penguin-glyph.svg"
-    p_glyph.write_text(make_glyph_svg(flat["accent"]), encoding="utf-8")
+    p_glyph.write_text(make_glyph_svg(accent_hex), encoding="utf-8")
     outputs.append(p_glyph)
 
     # 2. Dark-ground mascot WebPs (128, 256, 512).

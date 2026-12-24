@@ -46,7 +46,8 @@ pull request, and is not a required check.
    portrait, and frame art and deploys `test-blog.chiefgyk3d.com` using the
    existing auto-rotating Doppler Cloudflare credentials so private artwork
    never appears in public Actions artifacts.
-4. **deploy** (when `DEPLOY_ENABLED` is `true`, for forks or direct deploys)
+4. **deploy** (when `DEPLOY_ENABLED` is `true` and `PRIVATE_DEPLOY_ENABLED` is
+   not `true`, for forks or direct deploys)
    downloads the artifact, installs Wrangler from the lockfile in `deploy/` with
    install scripts off, re-checks the artifact, and only then fetches the
    Cloudflare credentials and runs `wrangler pages deploy`. Cloudflare Pages is
@@ -78,12 +79,17 @@ cutover record, lessons and rollback are in
 
 ## Credentials
 
-The deploy job needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. It reads
-them from the secrets manager over OIDC and from nowhere else: no GitHub
-repository secret is read or recommended. The token is a user token with exactly
-one permission (Cloudflare Pages: Edit). Never put either value in the
-repository, in an issue or in a log. If you fork, change the OIDC subject and
-`SITE_URL` to match your repository.
+In private-assets staging dispatch mode (`PRIVATE_DEPLOY_ENABLED=true`),
+`dispatch-private` needs `PRIVATE_DEPLOY_DISPATCH_TOKEN` (a fine-grained GitHub
+token with `Actions: write` scoped to the private assets repository), fetched
+over OIDC via `export: outputs` from a dedicated Doppler config so it never
+enters `GITHUB_ENV`. In direct deploy mode (`DEPLOY_ENABLED=true`), the `deploy`
+job needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (a user token with
+Cloudflare Pages: Edit). Both jobs read their credentials from the secrets
+manager over OIDC and from nowhere else: no GitHub repository secret is read or
+recommended. Never put any credential value in the repository, in an issue or in
+a log. If you fork, change the OIDC subject and `SITE_URL` to match your
+repository.
 
 ## Roll back
 

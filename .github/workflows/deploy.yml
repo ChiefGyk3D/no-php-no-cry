@@ -10,11 +10,12 @@
 #   dispatch-private  triggers the private assets repository workflow_dispatch
 #                     on default branch pushes when PRIVATE_DEPLOY_ENABLED=true,
 #                     so private brand assets are overlaid outside public runs.
-#   deploy            direct Cloudflare Pages deploy (when DEPLOY_ENABLED=true,
-#                     for forks or direct deploys). Repository code is limited to
-#                     two scripts (see the checkout step): the artifact check
-#                     before the credentials load, the project check after.
-#                     Needs build and gate.
+#   deploy            direct Cloudflare Pages deploy (when DEPLOY_ENABLED=true
+#                     and PRIVATE_DEPLOY_ENABLED!=true, for forks or direct
+#                     deploys). Repository code is limited to two scripts (see
+#                     the checkout step): the artifact check before the
+#                     credentials load, the project check after. Needs build
+#                     and gate.
 #   smoke             checks the live site after direct deploy. No credentials.
 name: Deploy
 
@@ -160,6 +161,8 @@ jobs:
           allowed-endpoints: >-
             api.doppler.com:443
             api.github.com:443
+            github.com:443
+            results-receiver.actions.githubusercontent.com:443
 
       - name: Check out the dispatch script only
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -189,27 +192,21 @@ jobs:
           fi
           echo "private dispatch variables are set."
 
-      # names is an export allow-list: only this name reaches the job environment,
-      # and a missing one fails the step. Least privilege is the dedicated Doppler
-      # dispatch config that holds only this fine-grained dispatch token (docs/deploy.md).
+      # export: outputs writes nothing to GITHUB_ENV; only the dispatch step below
+      # receives PRIVATE_DEPLOY_DISPATCH_TOKEN via its env:. required: "true" fails
+      # the step if OIDC is unconfigured or the token is missing or empty. Least
+      # privilege is the dedicated Doppler dispatch config that holds only this
+      # fine-grained dispatch token (docs/deploy.md).
       - name: Fetch private deploy dispatch token from Doppler
+        id: doppler
         uses: ChiefGyk3D/git-your-ship-together/.github/actions/doppler-secrets@fec44540523f39f3432f216d4f409c447d663d36 # v1.42.0
         with:
           project: ${{ vars.DOPPLER_PROJECT }}
           config: ${{ vars.DOPPLER_DISPATCH_CONFIG }}
           identity-id: ${{ vars.DOPPLER_DISPATCH_IDENTITY_ID }}
+          export: outputs
+          required: "true"
           names: PRIVATE_DEPLOY_DISPATCH_TOKEN
-
-      - name: Require private deploy dispatch token
-        env:
-          PRIVATE_DEPLOY_DISPATCH_TOKEN: ${{ env.PRIVATE_DEPLOY_DISPATCH_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -z "${PRIVATE_DEPLOY_DISPATCH_TOKEN:-}" ]; then
-            echo "::error title=Private deploy dispatch::missing: PRIVATE_DEPLOY_DISPATCH_TOKEN. Doppler did not supply it. See docs/deploy.md."
-            exit 1
-          fi
-          echo "private deploy dispatch token present (value not shown)."
 
       - name: Dispatch private assets workflow
         env:
@@ -217,14 +214,16 @@ jobs:
           PRIVATE_ASSETS_WORKFLOW: ${{ vars.PRIVATE_ASSETS_WORKFLOW }}
           PRIVATE_ASSETS_REF: ${{ vars.PRIVATE_ASSETS_REF || 'main' }}
           SITE_SHA: ${{ github.sha }}
-          PRIVATE_DEPLOY_DISPATCH_TOKEN: ${{ env.PRIVATE_DEPLOY_DISPATCH_TOKEN }}
+          PRIVATE_DEPLOY_DISPATCH_TOKEN: ${{ fromJSON(steps.doppler.outputs.secrets).PRIVATE_DEPLOY_DISPATCH_TOKEN }}
         run: scripts/dispatch-private-deploy.sh
 
   deploy:
     name: Deploy to Cloudflare Pages
     needs: [build, gate]
     # Default branch only; a manual run from another branch builds but stops here.
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.DEPLOY_ENABLED == 'true'
+    # Mutually exclusive with PRIVATE_DEPLOY_ENABLED so direct placeholder deploys
+    # never race dispatch-private and overwrite real assets on staging.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.DEPLOY_ENABLED == 'true' && vars.PRIVATE_DEPLOY_ENABLED != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -315,22 +314,24 @@ jobs:
       - name: Check the build for Pages control files
         run: scripts/check-site-artifact.sh site static/_headers
 
-      # The project and config come from repository variables, never a default:
-      # an empty one fails here, before anything is fetched (docs/deploy.md).
-      - name: Require the secrets project and config variables
+      # The project, config, and identity id come from repository variables, never a
+      # default: an empty one fails here, before anything is fetched (docs/deploy.md).
+      - name: Require the secrets project, config, and identity variables
         env:
           DOPPLER_PROJECT: ${{ vars.DOPPLER_PROJECT }}
           DOPPLER_CONFIG: ${{ vars.DOPPLER_CONFIG }}
+          DOPPLER_CLOUDFLARE_IDENTITY_ID: ${{ vars.DOPPLER_CLOUDFLARE_IDENTITY_ID }}
         run: |
           set -euo pipefail
           missing=""
           [ -n "${DOPPLER_PROJECT:-}" ] || missing="$missing DOPPLER_PROJECT"
           [ -n "${DOPPLER_CONFIG:-}" ] || missing="$missing DOPPLER_CONFIG"
-          if [ -z "${DOPPLER_PROJECT:-}" ] || [ -z "${DOPPLER_CONFIG:-}" ]; then
+          [ -n "${DOPPLER_CLOUDFLARE_IDENTITY_ID:-}" ] || missing="$missing DOPPLER_CLOUDFLARE_IDENTITY_ID"
+          if [ -z "${DOPPLER_PROJECT:-}" ] || [ -z "${DOPPLER_CONFIG:-}" ] || [ -z "${DOPPLER_CLOUDFLARE_IDENTITY_ID:-}" ]; then
             echo "::error title=Deploy::repository variable(s) not set:${missing}. See docs/deploy.md."
             exit 1
           fi
-          echo "secrets project and config variables are set."
+          echo "secrets project, config, and identity variables are set."
 
       # names is an export allow-list: only those two reach the job environment,
       # and a missing one fails the step. It does not limit what is fetched: the

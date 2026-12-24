@@ -3,13 +3,19 @@
 
 Usage: python3 -I scripts/check-public-assets.py [repo-root]
 
-Reads brand/public-placeholders.json and verifies that every listed path:
-  1. stays inside repo-root and exists as a regular file (not a symlink escape),
-  2. has the exact expected public placeholder SHA-256 on disk, and
-  3. is listed in brand/approved-assets.txt with the exact same SHA-256.
+Reads brand/public-placeholders.json and verifies that:
+  1. neither brand/public-placeholders.json nor brand/approved-assets.txt
+     traverses or is a symlink (and both are regular files),
+  2. brand/approved-assets.txt has no malformed lines or duplicate paths,
+  3. every listed placeholder path stays inside repo-root with no symlink in
+     any path component, exists as a regular file, matches its expected public
+     placeholder SHA-256 on disk, and matches brand/approved-assets.txt, and
+  4. every file under static/brand/ (excluding static/brand/icons/ and
+     static/brand/share/) is listed in brand/public-placeholders.json.
 
-Fails loudly if a real private brand asset or modified binary is committed to
-the public repository, or if either manifest drifts.
+Fails loudly if a real private brand asset, unlisted brand file, symlink, or
+modified binary is committed to the public repository, or if either manifest
+drifts.
 """
 
 import hashlib
@@ -17,20 +23,84 @@ import json
 import os
 import pathlib
 import re
+import stat
 import sys
 
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+EXCLUDED_BRAND_SUBDIRS = frozenset({"icons", "share"})
 
 
-def parse_approved(path: pathlib.Path) -> dict[str, str]:
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f"duplicate JSON key: {key!r}")
+        out[key] = value
+    return out
+
+
+def find_symlink_component(
+    root: pathlib.Path, rel: pathlib.PurePosixPath
+) -> str | None:
+    cur = root
+    for part in rel.parts:
+        cur = cur / part
+        if cur.is_symlink():
+            return cur.relative_to(root).as_posix()
+    return None
+
+
+def is_regular_no_symlink(path: pathlib.Path) -> bool:
+    try:
+        st = path.lstat()
+    except OSError:
+        return False
+    return stat.S_ISREG(st.st_mode)
+
+
+def is_valid_relpath(rel: object) -> bool:
+    if not isinstance(rel, str) or not rel:
+        return False
+    if "\\" in rel or rel.startswith("/") or rel.endswith("/"):
+        return False
+    parts = pathlib.PurePosixPath(rel).parts
+    if not parts or any(p in ("", ".", "..") for p in parts):
+        return False
+    return "/".join(parts) == rel
+
+
+def parse_approved(path: pathlib.Path) -> tuple[dict[str, str], list[str]]:
     approved: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    errors: list[str] = []
+    for lineno, line in enumerate(
+        path.read_text(encoding="utf-8").splitlines(), start=1
+    ):
         if not line or line.startswith("#"):
             continue
-        parts = line.split(" | ", 2)
-        if len(parts) >= 2:
-            approved[parts[0]] = parts[1]
-    return approved
+        parts = line.split(" | ")
+        if len(parts) != 4:
+            errors.append(
+                f"brand/approved-assets.txt:{lineno}: malformed line "
+                "(expected 4 ' | '-separated fields)"
+            )
+            continue
+        rel, digest, source, verification = parts
+        if (
+            not is_valid_relpath(rel)
+            or not HEX64_RE.fullmatch(digest)
+            or not source.strip()
+            or not verification.strip()
+        ):
+            errors.append(
+                f"brand/approved-assets.txt:{lineno}: malformed entry "
+                "(invalid path, sha256, or empty field)"
+            )
+            continue
+        if rel in approved:
+            errors.append(f"brand/approved-assets.txt:{lineno}: duplicate path {rel!r}")
+            continue
+        approved[rel] = digest
+    return approved, errors
 
 
 def sha256_file(path: pathlib.Path) -> str:
@@ -39,6 +109,21 @@ def sha256_file(path: pathlib.Path) -> str:
         for chunk in iter(lambda: fh.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def check_manifest_file(
+    root: pathlib.Path, rel_str: str, label: str
+) -> tuple[pathlib.Path | None, str | None]:
+    rel = pathlib.PurePosixPath(rel_str)
+    sym = find_symlink_component(root, rel)
+    if sym is not None:
+        return None, f"{label} traverses or is a symlink: {sym}"
+    path = root / rel
+    if not path.exists():
+        return None, f"{label} is missing: {path}"
+    if not is_regular_no_symlink(path):
+        return None, f"{label} is not a regular file: {path}"
+    return path, None
 
 
 def main(argv: list[str]) -> int:
@@ -51,18 +136,26 @@ def main(argv: list[str]) -> int:
         if argv
         else pathlib.Path(__file__).resolve().parent.parent
     )
-    manifest_path = root / "brand" / "public-placeholders.json"
-    approved_path = root / "brand" / "approved-assets.txt"
 
-    if not manifest_path.is_file():
-        print(f"public-placeholders manifest is missing: {manifest_path}")
+    manifest_path, manifest_err = check_manifest_file(
+        root, "brand/public-placeholders.json", "public-placeholders manifest"
+    )
+    if manifest_err is not None or manifest_path is None:
+        print(manifest_err)
         return 1
-    if not approved_path.is_file():
-        print(f"approved-assets manifest is missing: {approved_path}")
+
+    approved_path, approved_err = check_manifest_file(
+        root, "brand/approved-assets.txt", "approved-assets manifest"
+    )
+    if approved_err is not None or approved_path is None:
+        print(approved_err)
         return 1
 
     try:
-        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        data = json.loads(
+            manifest_path.read_text(encoding="utf-8"),
+            object_pairs_hook=_no_duplicate_keys,
+        )
     except (OSError, ValueError) as exc:
         print(f"could not read brand/public-placeholders.json: {exc}")
         return 1
@@ -72,17 +165,12 @@ def main(argv: list[str]) -> int:
         print("brand/public-placeholders.json has no placeholders mapping")
         return 1
 
-    approved = parse_approved(approved_path)
-    findings: list[str] = []
+    approved, approved_errors = parse_approved(approved_path)
+    findings: list[str] = list(approved_errors)
     root_real = os.path.realpath(root)
 
     for rel, want in sorted(placeholders.items()):
-        if (
-            not isinstance(rel, str)
-            or not rel
-            or rel.startswith("/")
-            or ".." in pathlib.PurePosixPath(rel).parts
-        ):
+        if not is_valid_relpath(rel):
             findings.append(
                 f"invalid placeholder path in brand/public-placeholders.json: {rel!r}"
             )
@@ -93,12 +181,20 @@ def main(argv: list[str]) -> int:
             )
             continue
 
-        target = root / rel
-        if target.is_symlink():
-            findings.append(f"{rel}: symlink is not allowed for a placeholder asset")
+        rel_posix = pathlib.PurePosixPath(rel)
+        sym = find_symlink_component(root, rel_posix)
+        if sym is not None:
+            findings.append(
+                f"{rel}: symlink is not allowed in placeholder path ({sym})"
+            )
             continue
-        if not target.is_file():
+
+        target = root / rel_posix
+        if not target.exists():
             findings.append(f"{rel}: placeholder file is missing")
+            continue
+        if not is_regular_no_symlink(target):
+            findings.append(f"{rel}: placeholder path is not a regular file")
             continue
         target_real = os.path.realpath(target)
         if not target_real.startswith(root_real + os.sep):
@@ -120,6 +216,44 @@ def main(argv: list[str]) -> int:
                 f"{rel}: sha256 mismatch between brand/public-placeholders.json ({want}) "
                 f"and brand/approved-assets.txt ({manifest_sha})"
             )
+
+    brand_rel = pathlib.PurePosixPath("static/brand")
+    brand_sym = find_symlink_component(root, brand_rel)
+    brand_dir = root / brand_rel
+    if brand_sym is not None:
+        findings.append(f"static/brand: symlink is not allowed ({brand_sym})")
+    elif not brand_dir.is_dir():
+        findings.append("static/brand: directory is missing")
+    else:
+        for dirpath_str, dirnames, filenames in os.walk(
+            brand_dir, topdown=True, followlinks=False
+        ):
+            dirpath = pathlib.Path(dirpath_str)
+            dirnames.sort()
+            filenames.sort()
+
+            kept_dirs: list[str] = []
+            for dname in dirnames:
+                dpath = dirpath / dname
+                drel = dpath.relative_to(root).as_posix()
+                if dpath.is_symlink():
+                    findings.append(
+                        f"{drel}: symlink directory is not allowed under static/brand/"
+                    )
+                    continue
+                if dirpath == brand_dir and dname in EXCLUDED_BRAND_SUBDIRS:
+                    continue
+                kept_dirs.append(dname)
+            dirnames[:] = kept_dirs
+
+            for fname in filenames:
+                fpath = dirpath / fname
+                frel = fpath.relative_to(root).as_posix()
+                if frel not in placeholders:
+                    findings.append(
+                        f"{frel}: unlisted file under static/brand/ is not in "
+                        "brand/public-placeholders.json"
+                    )
 
     if findings:
         for line in findings:

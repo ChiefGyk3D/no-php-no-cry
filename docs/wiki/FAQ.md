@@ -9,7 +9,8 @@ neutral geometric placeholders for the mascot, portrait, and frame art (listed
 in `brand/public-placeholders.json`); ChiefGyk3D's real brand assets live in a
 separate private repository, are all rights reserved, are not open source, and
 are not available for commercial use. Replace the placeholder files with your
-own artwork and update `brand/approved-assets.txt`. See
+own artwork and update both `brand/approved-assets.txt` and
+`brand/public-placeholders.json`. See
 [BRAND.md](https://github.com/ChiefGyk3D/no-php-no-cry/blob/main/BRAND.md).
 
 ## Why Hugo, and why that exact version?

@@ -84,6 +84,52 @@ mk_copy "$work/empty"
 printf '{"placeholders": {}}\n' >"$work/empty/brand/public-placeholders.json"
 expect_fail "empty placeholders mapping is caught" "no placeholders" "$work/empty"
 
+# 6. Unlisted file directly under static/brand/ (R1-06).
+mk_copy "$work/unlisted-direct"
+printf 'private-mascot-bytes' >"$work/unlisted-direct/static/brand/leaked-mascot.png"
+expect_fail "unlisted file under static/brand/ is caught" "unlisted file" "$work/unlisted-direct"
+
+# 7. Unlisted file in a subdirectory under static/brand/ (R1-06).
+mk_copy "$work/unlisted-subdir"
+mkdir -p "$work/unlisted-subdir/static/brand/extra"
+printf 'private-mascot-bytes' >"$work/unlisted-subdir/static/brand/extra/secret.png"
+expect_fail "unlisted file in static/brand/ subdir is caught" "unlisted file" "$work/unlisted-subdir"
+
+# 8. Symlinked public-placeholders.json manifest.
+mk_copy "$work/sym-manifest"
+mv "$work/sym-manifest/brand/public-placeholders.json" "$work/real-placeholders.json"
+ln -s "$work/real-placeholders.json" "$work/sym-manifest/brand/public-placeholders.json"
+expect_fail "symlinked public-placeholders.json is caught" "symlink" "$work/sym-manifest"
+
+# 9. Symlinked approved-assets.txt manifest.
+mk_copy "$work/sym-approved"
+mv "$work/sym-approved/brand/approved-assets.txt" "$work/real-approved.txt"
+ln -s "$work/real-approved.txt" "$work/sym-approved/brand/approved-assets.txt"
+expect_fail "symlinked approved-assets.txt is caught" "symlink" "$work/sym-approved"
+
+# 10. Symlinked parent directory of a checked target.
+mk_copy "$work/sym-parent"
+mv "$work/sym-parent/content/posts/new-site-no-php" "$work/sym-parent-real-post"
+ln -s "$work/sym-parent-real-post" "$work/sym-parent/content/posts/new-site-no-php"
+expect_fail "symlinked parent directory of target is caught" "symlink" "$work/sym-parent"
+
+# 11. Symlinked placeholder leaf file.
+mk_copy "$work/sym-leaf"
+mv "$work/sym-leaf/static/brand/penguin-color.png" "$work/real-penguin-color.png"
+ln -s "$work/real-penguin-color.png" "$work/sym-leaf/static/brand/penguin-color.png"
+expect_fail "symlinked placeholder target file is caught" "symlink" "$work/sym-leaf"
+
+# 12. Duplicate entry in brand/approved-assets.txt.
+mk_copy "$work/dup-approved"
+dup_line="$(grep '^static/brand/og-card\.png | ' "$work/dup-approved/brand/approved-assets.txt")"
+printf '%s\n' "$dup_line" >>"$work/dup-approved/brand/approved-assets.txt"
+expect_fail "duplicate entry in approved-assets.txt is caught" "duplicate path" "$work/dup-approved"
+
+# 13. Malformed line in brand/approved-assets.txt.
+mk_copy "$work/malformed-approved"
+printf 'static/brand/bad-line-without-delimiters\n' >>"$work/malformed-approved/brand/approved-assets.txt"
+expect_fail "malformed line in approved-assets.txt is caught" "malformed" "$work/malformed-approved"
+
 if ((failures > 0)); then
     printf '%d failure(s)\n' "$failures"
     exit 1

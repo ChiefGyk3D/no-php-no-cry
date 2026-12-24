@@ -72,8 +72,10 @@ srv.serve_forever()
 # run <extra env...>: runs the script, stores output in $work/out, sets $rc.
 run() {
     rc=0
-    env PRIVATE_ASSETS_REPO="ChiefGyk3D/private-site" \
-        PRIVATE_ASSETS_WORKFLOW="deploy-dev.yml" \
+    env NO_PROXY=127.0.0.1 \
+        no_proxy=127.0.0.1 \
+        PRIVATE_ASSETS_REPO="ChiefGyk3D/private-site" \
+        PRIVATE_ASSETS_WORKFLOW="deploy-staging.yml" \
         SITE_SHA="$sha" \
         PRIVATE_DEPLOY_DISPATCH_TOKEN="$token" \
         GH_API_BASE="$api" "$@" \
@@ -91,10 +93,10 @@ fail() {
 start_server 204
 run
 [[ "$rc" -eq 0 ]] || fail "valid 204 dispatch should pass (rc=$rc)"
-grep -q "Dispatched ChiefGyk3D/private-site/deploy-dev.yml on ref main for site_sha $sha." "$work/out" ||
+grep -q "Dispatched ChiefGyk3D/private-site/deploy-staging.yml on ref main for site_sha $sha." "$work/out" ||
     fail "missing dispatch confirmation line"
 [[ "$(grep -c '^POST ' "$work/requests")" -eq 1 ]] || fail "expected exactly one POST"
-grep -q '^POST /repos/ChiefGyk3D/private-site/actions/workflows/deploy-dev.yml/dispatches ' "$work/requests" ||
+grep -q '^POST /repos/ChiefGyk3D/private-site/actions/workflows/deploy-staging.yml/dispatches ' "$work/requests" ||
     fail "wrong dispatch API path"
 grep -q "auth=Bearer $token " "$work/requests" || fail "bearer token header missing"
 grep -q 'accept=application/vnd.github+json ' "$work/requests" || fail "Accept header missing"
@@ -137,14 +139,22 @@ for pair in \
     "PRIVATE_ASSETS_REF=main branch" \
     "SITE_SHA=deadbeef" \
     "SITE_SHA=0123456789ABCDEF0123456789ABCDEF01234567" \
-    "SITE_SHA=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"; do
+    "SITE_SHA=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz" \
+    "GH_API_BASE=https://evil.example" \
+    "GH_API_BASE=http://api.github.com" \
+    "GH_API_BASE=https://api.github.com/extra" \
+    "GH_API_BASE=http://127.0.0.1" \
+    "GH_API_BASE=http://127.0.0.1:8080/path" \
+    "GH_API_BASE=http://127.0.0.1:80@evil.example" \
+    "GH_API_BASE=file:///etc/passwd"; do
     key="${pair%%=*}"
     val="${pair#*=}"
     run "$key=$val"
     [[ "$rc" -ne 0 ]] || fail "invalid $pair must fail"
     [[ ! -s "$work/requests" ]] || fail "invalid $pair made a network request"
+    ! grep -qF "$token" "$work/out" || fail "token leaked on invalid $pair"
 done
-echo "ok: invalid inputs rejected before any request"
+echo "ok: invalid inputs and GH_API_BASE values rejected before any request"
 
 # 5. Hostile/malformed tokens fail before any network request and never echo.
 start_server 204
