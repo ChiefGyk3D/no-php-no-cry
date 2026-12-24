@@ -426,8 +426,8 @@ def write_confined_bytes(root_fd: int, rel_path: str, data: bytes) -> tuple[str,
             replaced = True
             try:
                 os.fsync(parent_fd)
-            except OSError:
-                pass
+            except OSError as exc:
+                sys.exit(f"failed to sync parent directory for {rel_path}: {exc}")
         finally:
             if not replaced:
                 try:

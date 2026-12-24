@@ -451,6 +451,20 @@ if python3 -I -c "import PIL" >/dev/null 2>&1; then
             bad "clean generator left $tmp_leftovers temporary file(s)"
         elif ! cmp -s "$work/gen-clean/static/brand/og-card.png" "$work/gen-clean/content/posts/new-site-no-php/featured.png"; then
             bad "clean generator featured.png does not match og-card.png"
+        elif ! python3 -I - "$work/gen-clean" "$gen_clean_out" <<'PY'
+import pathlib, stat, sys
+root = pathlib.Path(sys.argv[1])
+lines = [ln.strip() for ln in sys.argv[2].splitlines() if ln.strip()]
+assert len(lines) == 25, len(lines)
+for ln in lines:
+    rel = ln.split(" | ", 1)[0]
+    p = root / rel
+    st = p.lstat()
+    assert stat.S_ISREG(st.st_mode) and not stat.S_ISLNK(st.st_mode), rel
+    assert st.st_size > 0, rel
+PY
+        then
+            bad "clean generator outputs were not all non-empty regular files"
         else
             ok "clean generator produces 25 regular files with zero temp leftovers"
         fi
