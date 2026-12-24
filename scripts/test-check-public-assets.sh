@@ -21,9 +21,23 @@ bad() {
 
 mk_copy() {
     rm -rf "$1"
-    mkdir -p "$1/content/posts"
+    mkdir -p "$1"
     cp -R "$root/brand" "$root/static" "$1/"
-    cp -R "$root/content/posts/new-site-no-php" "$1/content/posts/"
+    python3 -I - "$root" "$1" <<'PY'
+import json, pathlib, shutil, sys
+src_root = pathlib.Path(sys.argv[1])
+dst_root = pathlib.Path(sys.argv[2])
+data = json.loads(
+    (src_root / "brand/public-placeholders.json").read_text(encoding="utf-8")
+)
+for rel in sorted(data["placeholders"]):
+    if not rel.startswith("content/"):
+        continue
+    src = src_root / rel
+    dst = dst_root / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+PY
 }
 
 expect_pass() {
@@ -194,6 +208,38 @@ for ln in apath.read_text(encoding="utf-8").splitlines():
 apath.write_text("\n".join(lines) + "\n", encoding="utf-8")
 PY
 expect_fail "diverging featured.png hash from og-card.png is caught" "does not match static/brand/og-card.png" "$work/diverge-featured"
+
+# 17. Replaced post featured header placeholder.
+mk_copy "$work/replaced-post-header"
+printf 'private-post-header-bytes' >"$work/replaced-post-header/content/posts/my-ai-harness-is-the-shit/featured.webp"
+expect_fail "replaced post featured header placeholder is caught" "sha256 mismatch" "$work/replaced-post-header"
+
+# 18. Missing post featured header placeholder.
+mk_copy "$work/missing-post-header"
+rm "$work/missing-post-header/content/posts/invalid-format-was-the-wrong-yubikey/featured.jpg"
+expect_fail "missing post featured header placeholder is caught" "missing" "$work/missing-post-header"
+
+# 19. Replaced journal featured header placeholder.
+mk_copy "$work/replaced-journal-header"
+printf 'private-journal-header-bytes' >"$work/replaced-journal-header/content/journal/the-modem-finally-survived-sleep/featured.webp"
+expect_fail "replaced journal featured header placeholder is caught" "sha256 mismatch" "$work/replaced-journal-header"
+
+# 20. Missing journal featured header placeholder.
+mk_copy "$work/missing-journal-header"
+rm "$work/missing-journal-header/content/journal/running-key-rotation-through-doppler/featured.webp"
+expect_fail "missing journal featured header placeholder is caught" "missing" "$work/missing-journal-header"
+
+# 21. Deleting a required post or journal featured header from
+# brand/public-placeholders.json.
+mk_copy "$work/drop-post-header"
+python3 -I - "$work/drop-post-header/brand/public-placeholders.json" <<'PY'
+import json, pathlib, sys
+mpath = pathlib.Path(sys.argv[1])
+data = json.loads(mpath.read_text(encoding="utf-8"))
+data["placeholders"].pop("content/journal/the-modem-finally-survived-sleep/featured.webp")
+mpath.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+expect_fail "deleting a required journal featured header entry is caught" "required placeholder path is missing" "$work/drop-post-header"
 
 if ((failures > 0)); then
     printf '%d failure(s)\n' "$failures"

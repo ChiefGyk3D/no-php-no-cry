@@ -36,7 +36,19 @@ POST_FEATURED_PATH = "content/posts/new-site-no-php/featured.png"
 OG_CARD_PATH = "static/brand/og-card.png"
 REQUIRED_PLACEHOLDER_PATHS = frozenset(
     {
+        "content/journal/running-key-rotation-through-doppler/featured.webp",
+        "content/journal/the-modem-finally-survived-sleep/featured.webp",
+        "content/posts/ai-and-security-a-crash-course/featured.webp",
+        "content/posts/closing-the-lid-killed-my-cellular-modem/featured.webp",
+        "content/posts/fafo-agent-observability/featured.webp",
+        "content/posts/invalid-format-was-the-wrong-yubikey/featured.jpg",
+        "content/posts/my-ai-harness-is-the-shit/featured.webp",
         POST_FEATURED_PATH,
+        "content/posts/ohio-data-center-regulations-hb-646-hb-176/featured.webp",
+        "content/posts/open-letter-to-congress-opposing-the-trace-act-and-safe-ai-act/featured.jpg",
+        "content/posts/the-stub-was-right-the-machine-was-not/featured.webp",
+        "content/posts/why-i-rotate-keys-and-why-a-secrets-manager-makes-it-routine/featured.webp",
+        "content/posts/why-yubikeys-are-essential-in-the-age-of-ai/featured.webp",
         "static/brand/apple-touch-icon-180.png",
         "static/brand/favicon-192.png",
         "static/brand/favicon-32.png",

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate deterministic neutral placeholder brand and portrait assets.
+"""Generate deterministic neutral placeholder brand, portrait, and header assets.
 
 Usage:
   python3 -I scripts/gen-placeholder-assets.py [--out-root DIR]
 
-Produces the 13 neutral geometric placeholder files for the public repository
-(the 4 chamfered frame SVGs are generated separately by scripts/gen-frame-art.py):
+Produces the 25 neutral geometric placeholder files for the public repository
+(the 4 chamfered frame SVGs are generated separately by scripts/gen-frame-art.py,
+for 29 public placeholders in total):
 
   static/brand/penguin-color.png          512x512 RGBA transparent geometric emblem
   static/brand/penguin-glyph.svg          500x500 single-color #FBB03B SVG glyph
@@ -20,6 +21,7 @@ Produces the 13 neutral geometric placeholder files for the public repository
   content/posts/new-site-no-php/featured.png  byte-identical copy of og-card.png
   static/brand/portrait-320.webp          320x320 neutral silhouette WebP
   static/brand/portrait-640.webp          640x640 neutral silhouette WebP
+  12 post and journal featured.{webp,jpg} neutral same-dimension header placeholders
 
 Requires Pillow (PIL). Writes no EXIF, XMP, IPTC, or text metadata.
 """
@@ -37,6 +39,65 @@ from PIL import Image, ImageDraw
 MASCOT_SIZES = (128, 256, 512)
 PORTRAIT_SIZES = (320, 640)
 FAVICON_SIZES = (32, 192, 512)
+POST_HEADER_SPECS: tuple[tuple[str, int, int, str], ...] = (
+    (
+        "content/posts/the-stub-was-right-the-machine-was-not/featured.webp",
+        1200,
+        630,
+        "WEBP",
+    ),
+    (
+        "content/journal/the-modem-finally-survived-sleep/featured.webp",
+        1200,
+        630,
+        "WEBP",
+    ),
+    (
+        "content/posts/closing-the-lid-killed-my-cellular-modem/featured.webp",
+        1200,
+        630,
+        "WEBP",
+    ),
+    ("content/posts/fafo-agent-observability/featured.webp", 720, 480, "WEBP"),
+    (
+        "content/posts/invalid-format-was-the-wrong-yubikey/featured.jpg",
+        1400,
+        788,
+        "JPEG",
+    ),
+    (
+        "content/posts/why-yubikeys-are-essential-in-the-age-of-ai/featured.webp",
+        1200,
+        633,
+        "WEBP",
+    ),
+    (
+        "content/journal/running-key-rotation-through-doppler/featured.webp",
+        1536,
+        1024,
+        "WEBP",
+    ),
+    (
+        "content/posts/why-i-rotate-keys-and-why-a-secrets-manager-makes-it-routine/featured.webp",
+        1536,
+        1024,
+        "WEBP",
+    ),
+    (
+        "content/posts/open-letter-to-congress-opposing-the-trace-act-and-safe-ai-act/featured.jpg",
+        1400,
+        735,
+        "JPEG",
+    ),
+    ("content/posts/ai-and-security-a-crash-course/featured.webp", 1400, 735, "WEBP"),
+    (
+        "content/posts/ohio-data-center-regulations-hb-646-hb-176/featured.webp",
+        1400,
+        735,
+        "WEBP",
+    ),
+    ("content/posts/my-ai-harness-is-the-shit/featured.webp", 1400, 735, "WEBP"),
+)
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -234,6 +295,66 @@ def draw_og_card_rgb(
     return card
 
 
+def draw_post_header_rgb(
+    width: int,
+    height: int,
+    emblem: Image.Image,
+    ground: tuple[int, int, int],
+    surface: tuple[int, int, int],
+    amber: tuple[int, int, int],
+    gray: tuple[int, int, int],
+) -> Image.Image:
+    """Draw a neutral WxH dark-ground post or journal header placeholder with no text."""
+    card = Image.new("RGB", (width, height), ground)
+    draw = ImageDraw.Draw(card)
+
+    mx = round(width * 0.05)
+    my = round(height * 0.075)
+    chamfer = max(16, round(min(width, height) * 0.05))
+    draw.polygon(chamfer_box(mx, my, width - mx, height - my, chamfer), fill=surface)
+
+    emblem_size = round(min(height * 0.68, width * 0.45))
+    rule_w = max(6, round(width * 0.008))
+    rule_h = max(4, round(height * 0.008))
+    gap = round(emblem_size * 0.62)
+    cx = width // 2
+    left_x = cx - gap - rule_w
+    right_x = cx + gap
+
+    # Vertical amber accent bars flanking the centered emblem.
+    draw.rectangle((left_x, 0, left_x + rule_w - 1, height - 1), fill=amber)
+    draw.rectangle((right_x, 0, right_x + rule_w - 1, height - 1), fill=amber)
+
+    # Top and bottom amber accent rules along the chamfered panel.
+    draw.rectangle(
+        (mx + chamfer, my, width - mx - chamfer, my + rule_h - 1), fill=amber
+    )
+    draw.rectangle(
+        (mx + chamfer, height - my - rule_h + 1, width - mx - chamfer, height - my),
+        fill=amber,
+    )
+
+    if emblem_size <= emblem.width:
+        scaled = emblem.resize((emblem_size, emblem_size), Image.Resampling.LANCZOS)
+    else:
+        scaled = draw_emblem_rgba(emblem_size, surface, amber, gray)
+    card.paste(
+        scaled, ((width - emblem_size) // 2, (height - emblem_size) // 2), scaled
+    )
+    return card
+
+
+def save_post_header(card: Image.Image, out: pathlib.Path, fmt: str) -> None:
+    """Save a post header placeholder as WEBP or JPEG with no metadata."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if fmt == "WEBP":
+        card.save(out, "WEBP", quality=82, method=6)
+    elif fmt == "JPEG":
+        card.save(out, "JPEG", quality=84, optimize=True)
+    else:
+        sys.exit(f"unsupported post header format: {fmt!r}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
@@ -327,6 +448,18 @@ def main() -> int:
             else portrait_base.resize((size, size), Image.Resampling.LANCZOS)
         )
         img.save(out, "WEBP", quality=80, method=6)
+        outputs.append(out)
+
+    # 6. Neutral post and journal featured header placeholders (12 files).
+    header_cache: dict[tuple[int, int], Image.Image] = {}
+    for rel_path, width, height, fmt in POST_HEADER_SPECS:
+        size_key = (width, height)
+        if size_key not in header_cache:
+            header_cache[size_key] = draw_post_header_rgb(
+                width, height, emblem, ground, surface, amber, gray
+            )
+        out = root / rel_path
+        save_post_header(header_cache[size_key], out, fmt)
         outputs.append(out)
 
     for out in outputs:
