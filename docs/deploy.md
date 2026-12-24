@@ -4,12 +4,12 @@ There are two deploy modes in `.github/workflows/deploy.yml`, plus the separate
 production pipeline:
 
 1. **Private-assets dispatch mode (`PRIVATE_DEPLOY_ENABLED=true`, used for ChiefGyk3D's
-   dev host `test-blog.chiefgyk3d.com`):** this public repository ships only neutral
+   dev host `chiefgyk3d.app`):** this public repository ships only neutral
    placeholder brand, portrait, and frame art (`brand/public-placeholders.json`).
    After `build` and `gate` (`CI green`) pass on `main`, the `dispatch-private` job
    sends a `workflow_dispatch` event with `site_sha` to the private assets repository.
    That private workflow checks out this verified commit, overlays the real brand
-   assets, rebuilds and checks the site, and deploys `test-blog.chiefgyk3d.com` using
+   assets, rebuilds and checks the site, and deploys `chiefgyk3d.app` using
    the existing auto-rotating Doppler Cloudflare credentials. Real brand assets never
    appear in public repository history or public GitHub Actions artifacts.
 2. **Direct Cloudflare Pages deploy mode (`DEPLOY_ENABLED=true` with
@@ -106,7 +106,7 @@ Repository variables (Settings, Secrets and variables, Actions, Variables):
 | `DOPPLER_DISPATCH_IDENTITY_ID` | none (required when private dispatch is enabled) | Doppler OIDC identity UUID for the dispatch service account (not a secret) |
 | `CLOUDFLARE_PAGES_PROJECT` | `no-php-no-cry` | Pages project name (direct `DEPLOY_ENABLED` mode) |
 | `DEPLOY_ENABLED` | unset (direct deploy skipped) | Set to `true` (with `PRIVATE_DEPLOY_ENABLED` unset or not `true`) for direct deploys from this repository (e.g. forks with their own assets) |
-| `SITE_URL` | `https://test-blog.chiefgyk3d.com` | URL the smoke test checks (direct `DEPLOY_ENABLED` mode) |
+| `SITE_URL` | `https://chiefgyk3d.app` | URL the smoke test checks (direct `DEPLOY_ENABLED` mode) |
 | `DOPPLER_PROJECT` | none (required) | Secrets project holding the deploy or dispatch credentials (not a secret). Empty fails the job |
 | `DOPPLER_CONFIG` | none (required when direct deploy is enabled) | Config inside that project for Cloudflare Pages credentials (not a secret). Empty fails the deploy job |
 | `DOPPLER_CLOUDFLARE_IDENTITY_ID` | none (required when direct deploy is enabled) | Doppler OIDC identity UUID for the direct deploy service account (not a secret). Separate from `DOPPLER_IDENTITY_ID`, which the CI callers use. Empty fails the deploy job |
@@ -131,7 +131,7 @@ characters of letters, digits, `_`, `.` and `-`, and sends it as an
 Authorization header from stdin, never as curl configuration.
 
 Custom domain (once, by the owner): on the Pages project, Workers & Pages, the
-project, Custom domains, Set up a domain, and add `test-blog.chiefgyk3d.com`
+project, Custom domains, Set up a domain, and add `chiefgyk3d.app`
 (per Cloudflare's Pages documentation; the dashboard layout changes, so follow
 what you see). The dashboard flow creates the DNS record. A domain attached
 through the API does NOT: it stays `pending` with "CNAME record not set" and the
@@ -245,7 +245,7 @@ alternative. If you fork under another name, change the OIDC subject and
 ## Checking and rolling back
 
 - The smoke test is the post-deploy check. To run it by hand against a build:
-  `scripts/smoke-site.sh https://test-blog.chiefgyk3d.com public`.
+  `scripts/smoke-site.sh https://chiefgyk3d.app public`.
 - Roll back in the Cloudflare dashboard (project, Deployments, a previous
   deployment, Rollback to this deployment), or revert on `main` and let the
   workflow redeploy.
@@ -265,7 +265,7 @@ alternative. If you fork under another name, change the OIDC subject and
 ### Drafts
 
 The dev host builds with `--buildDrafts`, so a page with `draft: true` is shown on
-`test-blog.chiefgyk3d.com` for review (noindex, robots disallow all). Production does not
+`chiefgyk3d.app` for review (noindex, robots disallow all). Production does not
 build drafts: `scripts/check-output.sh` fails a production tree that holds a draft page
 (`draft-in-production`, from `scripts/check-drafts.py`), and the feeds, sitemap and llms.txt leave drafts out on
 every host, so nothing reads a draft from a feed.
@@ -274,12 +274,12 @@ every host, so nothing reads a draft from a feed.
 
 | | Dev deploy (public trigger + private overlay, or direct fork deploy) | Production pipeline (private repository) |
 |---|---|---|
-| Host | `test-blog.chiefgyk3d.com`, noindex | the apex, indexable |
+| Host | `chiefgyk3d.app`, noindex | the apex, indexable |
 | Source | the commit pushed to `main` here | one commit of this repository, named by a pin file |
 | Trigger | push to `main`, or by hand (`dispatch-private` triggers `deploy-staging.yml` in the private assets repo when `PRIVATE_DEPLOY_ENABLED=true`; forks can run direct `deploy` with `DEPLOY_ENABLED=true` and `PRIVATE_DEPLOY_ENABLED` unset) | a change to the pin, reviewed as a diff in that repository |
 | Gate | `CI green` on the exact commit (`scripts/wait-for-ci-green.sh`) | the pin names a commit that passed CI here |
 | Build and validate | public `build` checks the placeholder site with no credentials; private staging workflow overlays real brand assets, rebuilds, and validates before credentials load (or direct `deploy` re-checks the artifact before secrets) | build with no credentials, then validate the output as inert data in a separate step that holds no credentials |
-| Deploy | `dispatch-private` triggers the private staging workflow to publish `test-blog.chiefgyk3d.com` (or direct `deploy` for forks) | a credentialed step after validation, to its own Pages project |
+| Deploy | `dispatch-private` triggers the private staging workflow to publish `chiefgyk3d.app` (or direct `deploy` for forks) | a credentialed step after validation, to its own Pages project |
 | Credentials | dedicated Doppler dispatch config/identity (`PRIVATE_DEPLOY_DISPATCH_TOKEN` via `export: outputs`) in public `dispatch-private`; dev Cloudflare config/identity in the private staging workflow (or direct `deploy` for forks) | the production tier has its own service account and identity; none is shared with dev |
 | Rollback | dashboard rollback, or revert on `main` | revert the pin |
 

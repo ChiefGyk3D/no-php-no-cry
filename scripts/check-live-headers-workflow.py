@@ -13,11 +13,11 @@ import sys
 DEFAULT = pathlib.Path(__file__).resolve().parent.parent / ".github/workflows/live-headers.yml"
 ALLOWED_TRIGGERS = {"schedule", "workflow_dispatch"}
 EXPECTED_MATRIX = [
-    {"name": "dev host", "environment": "staging", "base-url": "https://test-blog.chiefgyk3d.com/", "host": "test-blog.chiefgyk3d.com"},
+    {"name": "dev host", "environment": "staging", "base-url": "https://chiefgyk3d.app/", "host": "chiefgyk3d.app"},
     {"name": "apex (read only)", "environment": "production", "base-url": "https://chiefgyk3d.com/", "host": "chiefgyk3d.com"},
 ]
 EXPECTED_VERIFIERS = [
-    {"name": "Dev host headers", "if": "matrix.environment == 'staging'", "run": "scripts/verify-live.sh test-blog.chiefgyk3d.com --public tmp/live-build --env staging"},
+    {"name": "Dev host headers", "if": "matrix.environment == 'staging'", "run": "scripts/verify-live.sh chiefgyk3d.app --public tmp/live-build --env staging"},
     {"name": "Apex headers", "if": "matrix.environment == 'production'", "run": "scripts/verify-live.sh chiefgyk3d.com --public tmp/live-build --env production"},
 ]
 

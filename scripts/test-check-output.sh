@@ -147,11 +147,11 @@ build_good() {
     local archive_body='<h1>Posts</h1><a href=/posts/index.xml>RSS</a><h2 class=archive-year>2023</h2><ul><li><a href=/posts/sample-post/>Sample post</a></ul>'
     local not_found_body="<h1>Renegade Tux ran <code>rm -rf</code> again.</h1>${mascot}<p>The page is gone, and the penguin is refusing to answer questions.<p><a class=btn href=/>Start over</a> <a class=btn href=/posts/>Browse posts</a> <a class=btn href=/search/>Search the site</a> <a class=btn href=/social/>Find me online</a>"
     local post_body='<article><h1>Sample post</h1><time datetime=2023-02-10>February 10, 2023</time> <span class=reading-time>1 min read</span></article>'
-    local person_ld='<script type=application/ld+json>{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"t","url":"https://test-blog.chiefgyk3d.com/"},{"@type":"Person","name":"ChiefGyk3D","sameAs":["https://github.com/ChiefGyk3D"]}]}</script>'
+    local person_ld='<script type=application/ld+json>{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"t","url":"https://chiefgyk3d.app/"},{"@type":"Person","name":"ChiefGyk3D","sameAs":["https://github.com/ChiefGyk3D"]}]}</script>'
     local article_ld='<script type=application/ld+json>{"@context":"https://schema.org","@type":"Article","headline":"Sample post","datePublished":"2023-02-10T09:00:00-05:00","author":{"@type":"Person","name":"ChiefGyk3D"}}</script>'
-    local common='<meta name=twitter:card content=summary_large_image><meta name=theme-color content=#0F0F0F><meta name=twitter:image content=https://test-blog.chiefgyk3d.com/brand/og-card.png><link rel=manifest href=/site.webmanifest><meta property=og:site_name content=t><meta property=og:title content=t><meta property=og:image content=https://test-blog.chiefgyk3d.com/brand/penguin-color.png><link rel=icon href=/brand/penguin-glyph.svg type=image/svg+xml><link rel=icon href=/brand/penguin-color.png type=image/png sizes=512x512><link rel=apple-touch-icon href=/brand/penguin-color.png><link rel=stylesheet href=/css/site.min.'"${CSSH}"'.css integrity=sha256-AAAA>'
-    printf '%s\n' "<!doctype html><html lang=en-us><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>t</title>${common}<meta name=description content=\"Home description.\"><meta property=og:description content=\"Home description.\"><meta property=og:type content=website><meta property=og:url content=https://test-blog.chiefgyk3d.com/><link rel=canonical href=https://test-blog.chiefgyk3d.com/>${person_ld}</head><body>${shell_open}<a href=https://example.org/outbound>outbound links are fine</a><img src=/posts/sample-post/a.png width=1 height=1 alt=x>${home_body}${shell_close}</body></html>" >"$dir/index.html"
-    printf '%s\n' "<!doctype html><html lang=en-us><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>t</title>${common}<meta name=description content=\"Post description.\"><meta property=og:description content=\"Post description.\"><meta property=og:type content=article><meta property=article:published_time content=2023-02-10T09:00:00-05:00><meta property=og:url content=https://test-blog.chiefgyk3d.com/posts/sample-post/><link rel=canonical href=https://test-blog.chiefgyk3d.com/posts/sample-post/>${article_ld}</head><body>${shell_open}<a href=https://example.org/outbound>outbound links are fine</a><img src=/posts/sample-post/a.png width=1 height=1 alt=x>${post_body}${shell_close}</body></html>" >"$dir/posts/sample-post/index.html"
+    local common='<meta name=twitter:card content=summary_large_image><meta name=theme-color content=#0F0F0F><meta name=twitter:image content=https://chiefgyk3d.app/brand/og-card.png><link rel=manifest href=/site.webmanifest><meta property=og:site_name content=t><meta property=og:title content=t><meta property=og:image content=https://chiefgyk3d.app/brand/penguin-color.png><link rel=icon href=/brand/penguin-glyph.svg type=image/svg+xml><link rel=icon href=/brand/penguin-color.png type=image/png sizes=512x512><link rel=apple-touch-icon href=/brand/penguin-color.png><link rel=stylesheet href=/css/site.min.'"${CSSH}"'.css integrity=sha256-AAAA>'
+    printf '%s\n' "<!doctype html><html lang=en-us><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>t</title>${common}<meta name=description content=\"Home description.\"><meta property=og:description content=\"Home description.\"><meta property=og:type content=website><meta property=og:url content=https://chiefgyk3d.app/><link rel=canonical href=https://chiefgyk3d.app/>${person_ld}</head><body>${shell_open}<a href=https://example.org/outbound>outbound links are fine</a><img src=/posts/sample-post/a.png width=1 height=1 alt=x>${home_body}${shell_close}</body></html>" >"$dir/index.html"
+    printf '%s\n' "<!doctype html><html lang=en-us><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>t</title>${common}<meta name=description content=\"Post description.\"><meta property=og:description content=\"Post description.\"><meta property=og:type content=article><meta property=article:published_time content=2023-02-10T09:00:00-05:00><meta property=og:url content=https://chiefgyk3d.app/posts/sample-post/><link rel=canonical href=https://chiefgyk3d.app/posts/sample-post/>${article_ld}</head><body>${shell_open}<a href=https://example.org/outbound>outbound links are fine</a><img src=/posts/sample-post/a.png width=1 height=1 alt=x>${post_body}${shell_close}</body></html>" >"$dir/posts/sample-post/index.html"
     plain_page() { printf '%s\n' "<!doctype html><html lang=en-us><head><meta charset=utf-8><title>t</title></head><body>${shell_open}$1${shell_close}</body></html>" >"$2"; }
     mkdir -p "$dir/tags/lorem" "$dir/journal" "$dir/support" "$dir/search"
     plain_page '<h1>Support</h1>' "$dir/support/index.html"
@@ -163,16 +163,16 @@ build_good() {
     printf '%s\n' "<!doctype html><html lang=en-us><head><meta charset=utf-8><title>t</title><meta name=description content=\"Not found description.\"><meta name=robots content=noindex></head><body>${shell_open}${not_found_body}${shell_close}</body></html>" >"$dir/404.html"
     # Hugo's meta-refresh alias pages: one directory-style, one ending in .html.
     mkdir -p "$dir/2023/02/10/sample-post" "$dir/css"
-    alias_page='<!doctype html><html lang=en-us><head><title>https://test-blog.chiefgyk3d.com/posts/sample-post/</title><link rel=canonical href=https://test-blog.chiefgyk3d.com/posts/sample-post/><meta name=robots content=noindex><meta http-equiv=refresh content="0; url=https://test-blog.chiefgyk3d.com/posts/sample-post/"></head></html>'
+    alias_page='<!doctype html><html lang=en-us><head><title>https://chiefgyk3d.app/posts/sample-post/</title><link rel=canonical href=https://chiefgyk3d.app/posts/sample-post/><meta name=robots content=noindex><meta http-equiv=refresh content="0; url=https://chiefgyk3d.app/posts/sample-post/"></head></html>'
     printf '%s\n' "$alias_page" >"$dir/2023/02/10/sample-post/index.html"
     printf '%s\n' "$alias_page" >"$dir/sample-post.html"
     printf '%s\n' "$CSS_FIXTURE" >"$dir/css/site.min.${CSSH}.css"
-    printf '<?xml version="1.0"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://test-blog.chiefgyk3d.com/index.xml" rel="self" type="application/rss+xml"/></channel></rss>\n' >"$dir/index.xml"
+    printf '<?xml version="1.0"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://chiefgyk3d.app/index.xml" rel="self" type="application/rss+xml"/></channel></rss>\n' >"$dir/index.xml"
     mkdir -p "$dir/feed"
-    printf '<?xml version="1.0"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://test-blog.chiefgyk3d.com/feed/index.xml" rel="self" type="application/rss+xml"/></channel></rss>\n' >"$dir/feed/index.xml"
-    printf '<?xml version="1.0" encoding="utf-8" standalone="yes"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://test-blog.chiefgyk3d.com/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url><url><loc>https://test-blog.chiefgyk3d.com/posts/sample-post/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url></urlset>\n' >"$dir/sitemap.xml"
-    printf 'User-agent: *\nAllow: /\n\nSitemap: https://test-blog.chiefgyk3d.com/sitemap.xml\n' >"$dir/robots.txt"
-    printf '# t\n\n> A site.\n\n## Sections\n- [Posts](https://test-blog.chiefgyk3d.com/posts/): Posts\n- [GitHub](https://github.com/ChiefGyk3D): Code\n' >"$dir/llms.txt"
+    printf '<?xml version="1.0"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://chiefgyk3d.app/feed/index.xml" rel="self" type="application/rss+xml"/></channel></rss>\n' >"$dir/feed/index.xml"
+    printf '<?xml version="1.0" encoding="utf-8" standalone="yes"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://chiefgyk3d.app/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url><url><loc>https://chiefgyk3d.app/posts/sample-post/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url></urlset>\n' >"$dir/sitemap.xml"
+    printf 'User-agent: *\nAllow: /\n\nSitemap: https://chiefgyk3d.app/sitemap.xml\n' >"$dir/robots.txt"
+    printf '# t\n\n> A site.\n\n## Sections\n- [Posts](https://chiefgyk3d.app/posts/): Posts\n- [GitHub](https://github.com/ChiefGyk3D): Code\n' >"$dir/llms.txt"
     cat >"$dir/_redirects" <<'RED'
 # generated
 /2023/02/10/sample-post /posts/sample-post/ 301
@@ -452,7 +452,7 @@ FILE=posts/sample-post/index.xml CONTENT='<?xml version="1.0"?><rss version="2.0
 FILE=page.xhtml CONTENT='<html xmlns="http://www.w3.org/1999/xhtml"><body onload="x()"/></html>' variant xhtml-event-handler event-handler markup_file
 d="$work/ok-feed"
 make_good "$d"
-printf '%s\n' '<?xml version="1.0"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://test-blog.chiefgyk3d.com/index.xml" rel="self" type="application/rss+xml"/><item><description>&lt;a onclick="x"&gt; one=1 &lt;script&gt;</description></item></channel></rss>' >"$d/index.xml"
+printf '%s\n' '<?xml version="1.0"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="https://chiefgyk3d.app/index.xml" rel="self" type="application/rss+xml"/><item><description>&lt;a onclick="x"&gt; one=1 &lt;script&gt;</description></item></channel></rss>' >"$d/index.xml"
 expect_pass "escaped markup text inside a feed passes" "escaped markup text in a feed was rejected" "$d"
 
 # Scheme-relative and backslash forms leave the site without http(s):.
@@ -470,7 +470,7 @@ APPEND='<video poster="//evil.example/p.png"></video>' variant protocol-relative
 APPEND='<base href="//evil.example/">' variant base-protocol-relative base-element append_html
 APPEND='<base href=/>' variant base-same-site base-element append_html
 APPEND='<BASE target=_top>' variant base-target-only base-element append_html
-for form in '<img src="//test-blog.chiefgyk3d.com/a.png" alt=x>' '<a href="//example.org/x">outbound</a>' '<a href="&#104;ttps://example.org/x">outbound</a>' '<p title="a javascript: word">x</p>'; do
+for form in '<img src="//chiefgyk3d.app/a.png" alt=x>' '<a href="//example.org/x">outbound</a>' '<a href="&#104;ttps://example.org/x">outbound</a>' '<p title="a javascript: word">x</p>'; do
     d="$work/ok-reference-$((++loop_n))"
     make_good "$d"
     APPEND="$form" append_html "$d"
@@ -647,12 +647,12 @@ variant no-site-feed missing-feed rm_file feed/index.xml
 variant no-headers missing-headers rm_file _headers
 variant no-llms missing-llms rm_file llms.txt
 llms_set() { printf '%b' "$LLMS" >"$1/llms.txt"; }
-LLMS='no heading\n\n> s\n- [a](https://test-blog.chiefgyk3d.com/)\n' variant llms-no-h1 bad-llms llms_set
-LLMS='# t\n\n- [a](https://test-blog.chiefgyk3d.com/)\n' variant llms-no-summary bad-llms llms_set
-LLMS='# t\n\n> s\n- [a](http://test-blog.chiefgyk3d.com/)\n' variant llms-http-link bad-llms llms_set
+LLMS='no heading\n\n> s\n- [a](https://chiefgyk3d.app/)\n' variant llms-no-h1 bad-llms llms_set
+LLMS='# t\n\n- [a](https://chiefgyk3d.app/)\n' variant llms-no-summary bad-llms llms_set
+LLMS='# t\n\n> s\n- [a](http://chiefgyk3d.app/)\n' variant llms-http-link bad-llms llms_set
 LLMS='# t\n\n> s\n- [a](https://elsewhere.example/)\n' variant llms-no-own-link bad-llms llms_set
-LLMS='# t\n\n> s\n- [a](https://test-blog.chiefgyk3d.com/)\n<script>x</script>\n' variant llms-markup bad-llms llms_set
-LLMS='# t\n\n> <script>x</script>\n- [a](https://test-blog.chiefgyk3d.com/)\n' variant llms-markup-in-summary bad-llms llms_set
+LLMS='# t\n\n> s\n- [a](https://chiefgyk3d.app/)\n<script>x</script>\n' variant llms-markup bad-llms llms_set
+LLMS='# t\n\n> <script>x</script>\n- [a](https://chiefgyk3d.app/)\n' variant llms-markup-in-summary bad-llms llms_set
 LLMS='# t\n\n> s\nno links here\n' variant llms-no-links bad-llms llms_set
 
 no_alias() { printf '# generated\n' >"$1/_redirects"; }
@@ -870,7 +870,7 @@ no_sitemap_line() { printf 'User-agent: *\nAllow: /\n' >"$1/robots.txt"; }
 variant production-robots-without-sitemap bad-robots no_sitemap_line
 sitemap_in_staging() {
     staging_tree "$1"
-    printf 'Sitemap: https://test-blog.chiefgyk3d.com/sitemap.xml\n' >>"$1/robots.txt"
+    printf 'Sitemap: https://chiefgyk3d.app/sitemap.xml\n' >>"$1/robots.txt"
 }
 variant staging-robots-names-sitemap bad-robots sitemap_in_staging
 empty_robots() { : >"$1/robots.txt"; }
@@ -880,7 +880,7 @@ variant sitemap-on-another-host bad-robots foreign_sitemap
 
 # The robots policy is the wildcard group's. A rule under another crawler's
 # group, or before any User-agent line, says nothing about everyone else.
-host=https://test-blog.chiefgyk3d.com
+host=https://chiefgyk3d.app
 robots_file() { printf '%b' "$ROBOTS" >"$1/robots.txt"; }
 ROBOTS='User-agent: Googlebot\nDisallow: /\n' variant robots-named-crawler-only bad-robots robots_file
 ROBOTS='Disallow: /\n' variant robots-disallow-before-user-agent bad-robots robots_file
@@ -963,11 +963,11 @@ drop_png_icon() { sed -i -E 's#<link rel=icon href=/brand/penguin-color.png[^>]*
 PAGE=index.html variant home-without-png-icon missing-head-tag drop_png_icon
 PAGE=posts/sample-post/index.html variant post-without-png-icon missing-head-tag drop_png_icon
 TAG='property=article:published_time' PAGE=posts/sample-post/index.html variant post-without-published-time missing-head-tag drop_tag
-relative_og_image() { sed -i -E 's#(property=og:image content=)https://test-blog.chiefgyk3d.com#\1#' "$1/index.html"; }
+relative_og_image() { sed -i -E 's#(property=og:image content=)https://chiefgyk3d.app#\1#' "$1/index.html"; }
 variant relative-og-image bad-head-value relative_og_image
-relative_twitter_image() { sed -i -E 's#(name=twitter:image content=)https://test-blog.chiefgyk3d.com#\1#' "$1/index.html"; }
+relative_twitter_image() { sed -i -E 's#(name=twitter:image content=)https://chiefgyk3d.app#\1#' "$1/index.html"; }
 variant relative-twitter-image bad-head-value relative_twitter_image
-foreign_og_url() { sed -i -E 's#(property=og:url content=)https://test-blog.chiefgyk3d.com#\1https://example.org#' "$1/index.html"; }
+foreign_og_url() { sed -i -E 's#(property=og:url content=)https://chiefgyk3d.app#\1https://example.org#' "$1/index.html"; }
 variant foreign-og-url bad-head-value foreign_og_url
 home_as_article() { sed -i 's#property=og:type content=website#property=og:type content=article#' "$1/index.html"; }
 variant home-typed-article bad-head-value home_as_article
@@ -1043,19 +1043,19 @@ variant production-404-without-noindex noindex-mismatch no404_noindex
 variant missing-sitemap missing-sitemap rm_file sitemap.xml
 sitemap_edit() { sed -i "s#${FROM}#${TO}#" "$1/sitemap.xml"; }
 FROM='<lastmod>2023-02-10T09:00:00-05:00</lastmod></url><url>' TO='</url><url>' variant sitemap-url-without-lastmod bad-sitemap sitemap_edit
-FROM='</urlset>' TO='<url><loc>https://test-blog.chiefgyk3d.com/2023/02/10/sample-post/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url></urlset>' variant sitemap-lists-alias-stub bad-sitemap sitemap_edit
-FROM='</urlset>' TO='<url><loc>https://test-blog.chiefgyk3d.com/404.html</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url></urlset>' variant sitemap-lists-404 bad-sitemap sitemap_edit
-FROM='</urlset>' TO='<url><loc>https://test-blog.chiefgyk3d.com/gone/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url></urlset>' variant sitemap-lists-missing-page bad-sitemap sitemap_edit
-FROM='https://test-blog.chiefgyk3d.com/posts/sample-post/' TO='https://example.org/posts/sample-post/' variant sitemap-foreign-host bad-sitemap sitemap_edit
+FROM='</urlset>' TO='<url><loc>https://chiefgyk3d.app/2023/02/10/sample-post/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url></urlset>' variant sitemap-lists-alias-stub bad-sitemap sitemap_edit
+FROM='</urlset>' TO='<url><loc>https://chiefgyk3d.app/404.html</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url></urlset>' variant sitemap-lists-404 bad-sitemap sitemap_edit
+FROM='</urlset>' TO='<url><loc>https://chiefgyk3d.app/gone/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url></urlset>' variant sitemap-lists-missing-page bad-sitemap sitemap_edit
+FROM='https://chiefgyk3d.app/posts/sample-post/' TO='https://example.org/posts/sample-post/' variant sitemap-foreign-host bad-sitemap sitemap_edit
 FROM='</urlset>' TO='' variant sitemap-not-xml bad-sitemap sitemap_edit
-FROM='<url><loc>https://test-blog.chiefgyk3d.com/posts/sample-post/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url>' TO='' variant sitemap-without-the-post bad-sitemap sitemap_edit
+FROM='<url><loc>https://chiefgyk3d.app/posts/sample-post/</loc><lastmod>2023-02-10T09:00:00-05:00</lastmod></url>' TO='' variant sitemap-without-the-post bad-sitemap sitemap_edit
 
 # Feed: the self-hosted atom link.
 feed_edit() { sed -i "s#${FROM}#${TO}#" "$1/index.xml"; }
 FROM='rel="self"' TO='rel="alternate"' variant feed-without-self-link bad-feed feed_edit
-FROM='https://test-blog.chiefgyk3d.com/index.xml' TO='https://example.org/index.xml' variant feed-self-link-foreign-host bad-feed feed_edit
+FROM='https://chiefgyk3d.app/index.xml' TO='https://example.org/index.xml' variant feed-self-link-foreign-host bad-feed feed_edit
 site_feed_edit() { sed -i "s#${FROM}#${TO}#" "$1/feed/index.xml"; }
-FROM='https://test-blog.chiefgyk3d.com/feed/index.xml' TO='https://test-blog.chiefgyk3d.com/index.xml' variant site-feed-self-link-not-feed bad-feed site_feed_edit
+FROM='https://chiefgyk3d.app/feed/index.xml' TO='https://chiefgyk3d.app/index.xml' variant site-feed-self-link-not-feed bad-feed site_feed_edit
 FROM='rel="self"' TO='rel="alternate"' variant site-feed-without-self-link bad-feed site_feed_edit
 FROM='<rss' TO='<!DOCTYPE rss [<!ENTITY e "x">]><rss' variant feed-with-doctype bad-feed feed_edit
 FROM='<urlset' TO='<!DOCTYPE urlset [<!ENTITY e "x">]><urlset' variant sitemap-with-doctype bad-sitemap sitemap_edit

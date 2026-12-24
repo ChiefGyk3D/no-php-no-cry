@@ -33,7 +33,7 @@ from urllib.parse import quote, unquote, urlsplit
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 MARKER = ".wxr2hugo-out"
-DEFAULT_SITE_URL = "https://test-blog.chiefgyk3d.com"
+DEFAULT_SITE_URL = "https://chiefgyk3d.app"
 OWN_DOMAIN = "chiefgyk3d.com"
 DISCLOSURE = "As an Amazon Associate I earn from qualifying purchases."
 # Top-level paths a root page must never take (sections, taxonomies, feeds).

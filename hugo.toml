@@ -1,4 +1,4 @@
-baseURL = "https://test-blog.chiefgyk3d.com/"
+baseURL = "https://chiefgyk3d.app/"
 locale = "en-us"   # Hugo >= 0.158 name for languageCode
 title = "ChiefGyk3D"
 
@@ -81,7 +81,7 @@ timeZone = "America/New_York"
   # "production" or "staging". Staging adds <meta name="robots" content="noindex,
   # nofollow"> to every page and a robots.txt that disallows everything. A build
   # sets it without editing this file: HUGO_PARAMS_ENVIRONMENT=staging hugo ...
-  # The deploy workflow's build job does this while the site lives on test-blog;
+  # The deploy workflow's build job does this while the site lives on chiefgyk3d.app;
   # docs/cutover.md has the steps for the apex.
   environment = "production"
 

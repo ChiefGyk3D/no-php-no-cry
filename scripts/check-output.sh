@@ -53,7 +53,7 @@
 # on a tag that loads something, and any <base> element are findings.
 #
 # Environment:
-#   SITE_HOST     host that counts as first party (default: test-blog.chiefgyk3d.com)
+#   SITE_HOST     host that counts as first party (default: chiefgyk3d.app)
 #   EXPECT_ENV    staging or production: the environment this build must be.
 #                 Unset, the environment is read from robots.txt and every page
 #                 is checked against it.
@@ -97,7 +97,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/artifact-rules.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/robots-wildcard.sh"
 
 dir="${1:-public}"
-site_host="${SITE_HOST:-test-blog.chiefgyk3d.com}"
+site_host="${SITE_HOST:-chiefgyk3d.app}"
 expect_alias="${EXPECT_ALIAS:-/stream-daemon-the-secure-open-source-stream-automation-engine-for-modern-creators/}"
 findings=0
 

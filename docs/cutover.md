@@ -3,7 +3,7 @@
 Done record. The site has been live at the apex, `chiefgyk3d.com`, since 2026-11-10, and
 WordPress is no longer the origin. This file used to be the plan; it now records what was
 done, what was learned, and the checks and rollback that stay useful. The public
-repository keeps its dev host, `test-blog.chiefgyk3d.com`, which stays out of search
+repository keeps its dev host, `chiefgyk3d.app`, which stays out of search
 results. One parameter, `params.environment` (`staging` or `production`, default
 `production`), controls both.
 
@@ -119,10 +119,10 @@ check failed (each failure is a `FAIL: rule: detail` line), 2 means bad input.
 
 Dev host, through a public resolver address because the laptop's resolver
 may return nothing for the name (look the address up with
-`dig +short @1.1.1.1 test-blog.chiefgyk3d.com`):
+`dig +short @1.1.1.1 chiefgyk3d.app`):
 
 ```sh
-scripts/verify-live.sh test-blog.chiefgyk3d.com --resolve-ip 104.21.3.60
+scripts/verify-live.sh chiefgyk3d.app --resolve-ip 104.21.3.60
 ```
 
 For the apex, build the site with the apex base URL and production parameters first.
@@ -216,8 +216,8 @@ rules count, so 1,997 static rules is the most), the limit
 `scripts/check-site-artifact.sh` enforces.
 
 To check them by hand, run
-`curl -sI https://test-blog.chiefgyk3d.com/feed/` (expect `301` with
-`location: /feed/index.xml`), `curl -sI https://test-blog.chiefgyk3d.com/feed/index.xml`
+`curl -sI https://chiefgyk3d.app/feed/` (expect `301` with
+`location: /feed/index.xml`), `curl -sI https://chiefgyk3d.app/feed/index.xml`
 (expect `200` and an XML content type), and the same for `/feed/atom/`,
 `/comments/feed/`, `/category/uncategorized/`, a real `/YYYY/MM/` and `/page/2/`.
 
@@ -274,7 +274,7 @@ scripts/verify-live.sh chiefgyk3d.com --public DIR --env production
 ```
 
 (`DIR` is the `site` artifact or the apex build from "Checking a deployed host" above.) It must exit 0. Run it again about 5 minutes later (edge caches). Then by hand:
-open the home page and one post in a browser and check the favicon and `/support/`; confirm `test-blog.chiefgyk3d.com` is still the noindex dev host (checked with `--env staging`). The verifier follows the build's
+open the home page and one post in a browser and check the favicon and `/support/`; confirm `chiefgyk3d.app` is still the noindex dev host (checked with `--env staging`). The verifier follows the build's
 `_redirects`: each static rule must answer with its declared status and
 Location (including the `/feed/` 301 to `/feed/index.xml`), the two splat rules
 (`/category/*`, `/page/*`) are tested with one probe path each, and the feed

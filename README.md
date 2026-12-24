@@ -9,7 +9,7 @@ the open, that you can read, copy and adapt.
 
 The site is live at the apex, `chiefgyk3d.com`, since 2026-11-10, on Cloudflare Pages.
 WordPress is retired as the origin and its old addresses redirect. Production and the
-dev host (`test-blog.chiefgyk3d.com`, noindex) are built and deployed from a separate
+dev host (`chiefgyk3d.app`, noindex) are built and deployed from a separate
 private repository that overlays ChiefGyk3D's personal brand, portrait, and frame art
 onto commits of this repository.
 
