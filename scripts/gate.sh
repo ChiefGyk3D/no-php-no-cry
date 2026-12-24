@@ -64,6 +64,7 @@ step test-layout "" 'scripts/test-layout.sh'
 step test-check-site-artifact "" 'scripts/test-check-site-artifact.sh'
 step test-deploy-sparse "" 'scripts/test-deploy-sparse.sh'
 step test-deploy-doppler-vars "" 'scripts/test-deploy-doppler-vars.sh'
+step test-dispatch-private-deploy "" 'scripts/test-dispatch-private-deploy.sh'
 step test-pages "" 'scripts/test-pages.sh'
 step test-titles "" 'scripts/test-titles.sh'
 step test-social-identity "" 'scripts/test-social-identity.sh'
@@ -112,6 +113,8 @@ step gen-tokens "" 'python3 -I scripts/gen-tokens.py --check'
 step check-contrast "" 'python3 -I scripts/check-contrast.py assets/css/tokens.css'
 step test-check-contrast "" 'scripts/test-check-contrast.sh'
 step check-brand-assets "" 'scripts/check-brand-assets.sh'
+step check-public-assets "" 'python3 -I scripts/check-public-assets.py'
+step test-check-public-assets "" 'scripts/test-check-public-assets.sh'
 step test-brand "" 'scripts/test-brand.sh'
 step test-check-reach-around-drift "" 'scripts/test-check-reach-around-drift.sh'
 step test-gitleaks-config "" 'scripts/test-gitleaks-config.sh'
@@ -136,7 +139,7 @@ content_steps=(check-hugo-version build-production check-output-production check
     build-staging check-output-staging check-site-artifact-staging check-drafts-production check-drafts-staging test-check-drafts test-head test-featured-image test-svg-render-hook test-social-products test-share test-borders test-resume test-business-crosslinks test-layout
     test-pages test-titles test-about-email check-email-image test-check-email-image test-social-identity test-contact-page test-comments test-redirects test-llms test-migration test-archetype check-wording test-check-wording check-script-count test-check-script-count check-threat-model test-check-threat-model test-render-threat-summary check-threat-diagrams test-render-threat-diagram check-wiki test-check-wiki test-publish-wiki test-check-launch-seo
     check-content test-check-content test-author)
-layout_steps=("${content_steps[@]}" gen-tokens check-contrast test-check-contrast check-brand-assets test-brand check-budget
+layout_steps=("${content_steps[@]}" gen-tokens check-contrast test-check-contrast check-brand-assets check-public-assets test-check-public-assets test-brand check-budget
     test-check-budget browser-gate test-browser-gate)
 docs_steps=(check-wording test-check-wording check-script-count test-check-script-count check-threat-model test-check-threat-model test-render-threat-summary check-threat-diagrams test-render-threat-diagram check-license test-check-license check-wiki test-check-wiki test-publish-wiki test-check-launch-seo check-content test-check-content test-author test-scrub-config)
 
@@ -149,6 +152,7 @@ requires["test-browser-gate"]="chrome"
 # The drift wrapper and its fixture test (which serves a local fake API) call curl and python3.
 requires["check-reach-around-drift"]="curl python3"
 requires["test-check-reach-around-drift"]="curl python3"
+requires["test-dispatch-private-deploy"]="curl python3"
 
 # --- arguments -----------------------------------------------------------------
 fast=0

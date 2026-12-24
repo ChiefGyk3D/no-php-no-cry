@@ -4,9 +4,12 @@
 
 Yes. The code (templates, scripts, configuration, tooling) is Apache-2.0 and the
 written content, including this wiki, is CC BY 4.0. Credit "ChiefGyk3D", link to
-the license and say if you changed the content. The mascot, wordmark and logos
-are all rights reserved and are not licensed for reuse. Replace them, and the
-files listed in `brand/approved-assets.txt`, with your own. See
+the license and say if you changed the content. This public repository ships
+neutral geometric placeholders for the mascot, portrait, and frame art (listed
+in `brand/public-placeholders.json`); ChiefGyk3D's real brand assets live in a
+separate private repository, are all rights reserved, are not open source, and
+are not available for commercial use. Replace the placeholder files with your
+own artwork and update `brand/approved-assets.txt`. See
 [BRAND.md](https://github.com/ChiefGyk3D/no-php-no-cry/blob/main/BRAND.md).
 
 ## Why Hugo, and why that exact version?

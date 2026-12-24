@@ -253,8 +253,8 @@ mkdir -p "$work/kit" "$work/gen-root"
 expect_fail "generator rejects a master with the wrong hash" "sha256 mismatch" python3 -I "$root/scripts/gen-brand-assets.py" --master "$work/fake-master.jpg" --kit "$work/kit" --out-root "$work/gen-root"
 if [[ -z "$(find "$work/gen-root" -type f)" ]]; then ok "generator wrote nothing for a wrong master"; else bad "generator wrote files for a wrong master"; fi
 
-# The build record names the approved master's hash.
-if grep -q '"sha256": "82edc2004ced79de845a04c466ac39604ffd3e9c961e89f205f4bee4be361189"' "$root/brand/assets-build.json"; then ok "build record carries the master sha256"; else bad "build record lacks the master sha256"; fi
+# The build record names the public placeholder generator and pins committed output hashes.
+if grep -q '"script": "scripts/gen-placeholder-assets.py"' "$root/brand/assets-build.json"; then ok "build record names the placeholder generator"; else bad "build record lacks the placeholder generator"; fi
 
 # Every icon file has an .icon-<slug> rule in icons.css (a missing rule renders
 # a solid square: the mask is empty and only the text color shows).
