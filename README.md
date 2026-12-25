@@ -10,15 +10,16 @@ the open, that you can read, copy and adapt.
 The site is live at the apex, `chiefgyk3d.com`, since 2026-11-10, on Cloudflare Pages.
 WordPress is retired as the origin and its old addresses redirect. Production and the
 dev host (`chiefgyk3d.app`, noindex) are built and deployed from a separate
-private repository that overlays ChiefGyk3D's personal brand, portrait, and frame art
-onto commits of this repository.
+private repository that overlays ChiefGyk3D's personal brand, portrait, frame art,
+and mascot or branded post and journal featured headers onto commits of this repository.
 
-**Public placeholder assets:** this public repository ships neutral geometric
-placeholder graphics for the mascot, favicons, Open Graph card, portrait, and button
-or tile frames (listed in `brand/public-placeholders.json` and enforced by
-`scripts/check-public-assets.py`). Anyone can clone, fork, and build the complete site
-without ChiefGyk3D's personal identity artwork. Real brand assets live in a separate
-private repository and are overlaid only at deploy time. See [BRAND.md](BRAND.md).
+**Public placeholder assets:** this public repository ships 29 neutral geometric
+placeholder graphics for the mascot, favicons, Open Graph card, portrait, button
+or tile frames, and mascot or branded post and journal featured headers (listed in
+`brand/public-placeholders.json` and enforced by `scripts/check-public-assets.py`).
+Anyone can clone, fork, and build the complete site without ChiefGyk3D's personal
+identity artwork. Real brand assets live in a separate private repository and are
+overlaid only at deploy time. See [BRAND.md](BRAND.md).
 
 ## Why this exists
 
@@ -179,7 +180,7 @@ Copyright 2026 ChiefGyk3D. This section is a summary, not legal advice.
 
 - Code (scripts, templates, configuration, tooling): Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 - Written content (`content/`, `docs/`, including the wiki): CC BY 4.0, see [LICENSE-CONTENT](LICENSE-CONTENT).
-- Brand assets (ChiefGyk3D's personal mascot, wordmark, logos, portrait, and custom frame art, stored in a separate private repository and overlaid on the live site): all rights reserved, not open source, not available for commercial use, and not covered by either license. The public repository ships neutral geometric placeholders listed in `brand/public-placeholders.json` instead. See [BRAND.md](BRAND.md).
+- Brand assets (ChiefGyk3D's personal mascot, wordmark, logos, portrait, custom frame art, and mascot or branded post and journal featured headers, stored in a separate private repository and overlaid on the live site): all rights reserved, not open source, not available for commercial use, and not covered by either license. The public repository ships 29 neutral geometric placeholders listed in `brand/public-placeholders.json` instead. See [BRAND.md](BRAND.md).
 - Third-party material (vendored axe-core, fonts, icons, coin marks, the five product photos in the headphones post) keeps its own terms, listed in [BRAND.md](BRAND.md).
 
 `scripts/check-license.sh` fails the build if `LICENSE` is not the official Apache-2.0 text or if the content license or brand notice is missing.

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate deterministic neutral placeholder brand and portrait assets.
+"""Generate deterministic neutral placeholder brand, portrait, and header assets.
 
 Usage:
   python3 -I scripts/gen-placeholder-assets.py [--out-root DIR]
 
-Produces the 13 neutral geometric placeholder files for the public repository
-(the 4 chamfered frame SVGs are generated separately by scripts/gen-frame-art.py):
+Produces the 25 neutral geometric placeholder files for the public repository
+(the 4 chamfered frame SVGs are generated separately by scripts/gen-frame-art.py,
+for 29 public placeholders in total):
 
   static/brand/penguin-color.png          512x512 RGBA transparent geometric emblem
   static/brand/penguin-glyph.svg          500x500 single-color #FBB03B SVG glyph
@@ -20,28 +21,430 @@ Produces the 13 neutral geometric placeholder files for the public repository
   content/posts/new-site-no-php/featured.png  byte-identical copy of og-card.png
   static/brand/portrait-320.webp          320x320 neutral silhouette WebP
   static/brand/portrait-640.webp          640x640 neutral silhouette WebP
+  12 post and journal featured.{webp,jpg} neutral same-dimension header placeholders
 
 Requires Pillow (PIL). Writes no EXIF, XMP, IPTC, or text metadata.
+Refuses symlinks at --out-root, in any traversed directory component, or at any
+output target, and writes all outputs atomically via confined exclusive temp files.
 """
 
+from __future__ import annotations
+
 import argparse
+import errno
 import hashlib
+import io
 import json
 import math
+import os
 import pathlib
 import re
+import secrets
+import stat
 import sys
+from typing import TYPE_CHECKING
 
-from PIL import Image, ImageDraw
+if TYPE_CHECKING:
+    from PIL import Image as PILImage
 
 MASCOT_SIZES = (128, 256, 512)
 PORTRAIT_SIZES = (320, 640)
 FAVICON_SIZES = (32, 192, 512)
+POST_HEADER_SPECS: tuple[tuple[str, int, int, str], ...] = (
+    (
+        "content/posts/the-stub-was-right-the-machine-was-not/featured.webp",
+        1200,
+        630,
+        "WEBP",
+    ),
+    (
+        "content/journal/the-modem-finally-survived-sleep/featured.webp",
+        1200,
+        630,
+        "WEBP",
+    ),
+    (
+        "content/posts/closing-the-lid-killed-my-cellular-modem/featured.webp",
+        1200,
+        630,
+        "WEBP",
+    ),
+    ("content/posts/fafo-agent-observability/featured.webp", 720, 480, "WEBP"),
+    (
+        "content/posts/invalid-format-was-the-wrong-yubikey/featured.jpg",
+        1400,
+        788,
+        "JPEG",
+    ),
+    (
+        "content/posts/why-yubikeys-are-essential-in-the-age-of-ai/featured.webp",
+        1200,
+        633,
+        "WEBP",
+    ),
+    (
+        "content/journal/running-key-rotation-through-doppler/featured.webp",
+        1536,
+        1024,
+        "WEBP",
+    ),
+    (
+        "content/posts/why-i-rotate-keys-and-why-a-secrets-manager-makes-it-routine/featured.webp",
+        1536,
+        1024,
+        "WEBP",
+    ),
+    (
+        "content/posts/open-letter-to-congress-opposing-the-trace-act-and-safe-ai-act/featured.jpg",
+        1400,
+        735,
+        "JPEG",
+    ),
+    ("content/posts/ai-and-security-a-crash-course/featured.webp", 1400, 735, "WEBP"),
+    (
+        "content/posts/ohio-data-center-regulations-hb-646-hb-176/featured.webp",
+        1400,
+        735,
+        "WEBP",
+    ),
+    ("content/posts/my-ai-harness-is-the-shit/featured.webp", 1400, 735, "WEBP"),
+)
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+MAX_TOKENS_BYTES = 1024 * 1024
+DIR_MODE = 0o755
+FILE_MODE = 0o644
+TMP_ATTEMPTS = 16
 
 
-def sha256(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f"duplicate JSON key: {key!r}")
+        out[key] = value
+    return out
+
+
+def _is_valid_relpath(rel: str) -> bool:
+    if not rel or "\x00" in rel or "\\" in rel:
+        return False
+    if rel.startswith("/") or rel.endswith("/"):
+        return False
+    parts = pathlib.PurePosixPath(rel).parts
+    if not parts or any(p in ("", ".", "..") for p in parts):
+        return False
+    return "/".join(parts) == rel
+
+
+def _is_symlink_in_dir(dir_fd: int, name: str) -> bool:
+    try:
+        st = os.lstat(name, dir_fd=dir_fd)
+    except OSError:
+        return False
+    return stat.S_ISLNK(st.st_mode)
+
+
+def open_out_root(out_root: pathlib.Path) -> int:
+    """Open --out-root step-by-step refusing symlinks in any component."""
+    raw = os.fspath(out_root)
+    if not raw or "\x00" in raw:
+        sys.exit(f"invalid --out-root path: {out_root!r}")
+    is_abs = raw.startswith("/")
+    segments = [seg for seg in raw.split("/") if seg and seg != "."]
+    try:
+        cur_fd = os.open("/" if is_abs else ".", os.O_RDONLY | os.O_DIRECTORY)
+    except OSError as exc:
+        sys.exit(f"cannot open base directory for --out-root {out_root}: {exc}")
+
+    traversed: list[str] = []
+    try:
+        for seg in segments:
+            traversed.append(seg)
+            prefix = ("/" if is_abs else "") + "/".join(traversed)
+            try:
+                next_fd = os.open(
+                    seg,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                    dir_fd=cur_fd,
+                )
+            except OSError as exc:
+                if exc.errno == errno.ENOENT:
+                    sys.exit(f"missing --out-root directory: {out_root}")
+                if exc.errno == errno.ELOOP or (
+                    exc.errno == errno.ENOTDIR and _is_symlink_in_dir(cur_fd, seg)
+                ):
+                    sys.exit(f"refusing symlink in --out-root: {prefix}")
+                if exc.errno == errno.ENOTDIR:
+                    sys.exit(f"--out-root component is not a directory: {prefix}")
+                sys.exit(f"cannot open --out-root {out_root}: {exc}")
+            os.close(cur_fd)
+            cur_fd = next_fd
+
+        st = os.fstat(cur_fd)
+        if not stat.S_ISDIR(st.st_mode):
+            sys.exit(f"--out-root is not a directory: {out_root}")
+    except BaseException:
+        os.close(cur_fd)
+        raise
+    return cur_fd
+
+
+def read_confined_text(
+    root_fd: int, rel_path: str, max_bytes: int = MAX_TOKENS_BYTES
+) -> str:
+    """Read a regular UTF-8 file inside root_fd refusing any symlink component."""
+    if not _is_valid_relpath(rel_path):
+        sys.exit(f"invalid relative path: {rel_path!r}")
+    parts = pathlib.PurePosixPath(rel_path).parts
+    cur_fd = root_fd
+    traversed: list[str] = []
+    try:
+        for part in parts[:-1]:
+            traversed.append(part)
+            prefix = "/".join(traversed)
+            try:
+                next_fd = os.open(
+                    part,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                    dir_fd=cur_fd,
+                )
+            except OSError as exc:
+                if exc.errno == errno.ENOENT:
+                    sys.exit(f"missing required file: {rel_path}")
+                if exc.errno == errno.ELOOP or (
+                    exc.errno == errno.ENOTDIR and _is_symlink_in_dir(cur_fd, part)
+                ):
+                    sys.exit(f"refusing symlink directory component: {prefix}")
+                sys.exit(f"cannot open directory {prefix}: {exc}")
+            if cur_fd != root_fd:
+                os.close(cur_fd)
+            cur_fd = next_fd
+
+        leaf = parts[-1]
+        try:
+            file_fd = os.open(
+                leaf,
+                os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                dir_fd=cur_fd,
+            )
+        except OSError as exc:
+            if exc.errno == errno.ENOENT:
+                sys.exit(f"missing required file: {rel_path}")
+            if exc.errno == errno.ELOOP:
+                sys.exit(f"refusing symlink input file: {rel_path}")
+            sys.exit(f"cannot open {rel_path}: {exc}")
+
+        try:
+            st = os.fstat(file_fd)
+        except OSError as exc:
+            os.close(file_fd)
+            sys.exit(f"cannot stat {rel_path}: {exc}")
+        if not stat.S_ISREG(st.st_mode):
+            os.close(file_fd)
+            sys.exit(f"refusing non-regular input file: {rel_path}")
+        try:
+            fh = os.fdopen(file_fd, "rb")
+        except Exception:
+            os.close(file_fd)
+            raise
+
+        with fh:
+            raw = fh.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            sys.exit(f"input file exceeds size limit ({max_bytes} bytes): {rel_path}")
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            sys.exit(f"invalid UTF-8 in {rel_path}: {exc}")
+    finally:
+        if cur_fd != root_fd:
+            os.close(cur_fd)
+
+
+def preflight_output_paths(root_fd: int, rel_paths: list[str]) -> None:
+    """Verify no existing output directory component or leaf target is a symlink."""
+    for rel_path in rel_paths:
+        if not _is_valid_relpath(rel_path):
+            sys.exit(f"invalid output relative path: {rel_path!r}")
+        parts = pathlib.PurePosixPath(rel_path).parts
+        cur_fd = root_fd
+        traversed: list[str] = []
+        missing_parent = False
+        try:
+            for part in parts[:-1]:
+                traversed.append(part)
+                prefix = "/".join(traversed)
+                try:
+                    next_fd = os.open(
+                        part,
+                        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                        dir_fd=cur_fd,
+                    )
+                except OSError as exc:
+                    if exc.errno == errno.ENOENT:
+                        missing_parent = True
+                        break
+                    if exc.errno == errno.ELOOP or (
+                        exc.errno == errno.ENOTDIR and _is_symlink_in_dir(cur_fd, part)
+                    ):
+                        sys.exit(f"refusing symlink directory component: {prefix}")
+                    sys.exit(f"invalid output directory component {prefix}: {exc}")
+                if cur_fd != root_fd:
+                    os.close(cur_fd)
+                cur_fd = next_fd
+
+            if missing_parent:
+                continue
+
+            leaf = parts[-1]
+            try:
+                st = os.lstat(leaf, dir_fd=cur_fd)
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                sys.exit(f"cannot inspect output target {rel_path}: {exc}")
+            if stat.S_ISLNK(st.st_mode):
+                sys.exit(f"refusing symlink output target: {rel_path}")
+            if not stat.S_ISREG(st.st_mode):
+                sys.exit(f"refusing non-regular output target: {rel_path}")
+        finally:
+            if cur_fd != root_fd:
+                os.close(cur_fd)
+
+
+def open_or_create_parent_dir(
+    root_fd: int, parent_parts: tuple[str, ...]
+) -> tuple[int, bool]:
+    """Walk and create parent directories step-by-step under root_fd with O_NOFOLLOW."""
+    if not parent_parts:
+        return root_fd, False
+    cur_fd = root_fd
+    traversed: list[str] = []
+    try:
+        for part in parent_parts:
+            traversed.append(part)
+            prefix = "/".join(traversed)
+            try:
+                next_fd = os.open(
+                    part,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                    dir_fd=cur_fd,
+                )
+            except OSError as exc:
+                if exc.errno == errno.ENOENT:
+                    try:
+                        os.mkdir(part, DIR_MODE, dir_fd=cur_fd)
+                    except FileExistsError:
+                        pass
+                    except OSError as mkdir_exc:
+                        sys.exit(f"cannot create directory {prefix}: {mkdir_exc}")
+                    try:
+                        next_fd = os.open(
+                            part,
+                            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                            dir_fd=cur_fd,
+                        )
+                    except OSError as reopen_exc:
+                        if reopen_exc.errno == errno.ELOOP or (
+                            reopen_exc.errno == errno.ENOTDIR
+                            and _is_symlink_in_dir(cur_fd, part)
+                        ):
+                            sys.exit(f"refusing symlink directory component: {prefix}")
+                        sys.exit(
+                            f"cannot open directory component {prefix}: {reopen_exc}"
+                        )
+                elif exc.errno == errno.ELOOP or (
+                    exc.errno == errno.ENOTDIR and _is_symlink_in_dir(cur_fd, part)
+                ):
+                    sys.exit(f"refusing symlink directory component: {prefix}")
+                else:
+                    sys.exit(f"cannot open directory component {prefix}: {exc}")
+
+            if cur_fd != root_fd:
+                os.close(cur_fd)
+            cur_fd = next_fd
+    except BaseException:
+        if cur_fd != root_fd:
+            os.close(cur_fd)
+        raise
+    return cur_fd, True
+
+
+def write_confined_bytes(root_fd: int, rel_path: str, data: bytes) -> tuple[str, int]:
+    """Atomically write data to rel_path under root_fd via an exclusive temp file."""
+    if not _is_valid_relpath(rel_path):
+        sys.exit(f"invalid output relative path: {rel_path!r}")
+    parts = pathlib.PurePosixPath(rel_path).parts
+    parent_fd, close_parent = open_or_create_parent_dir(root_fd, parts[:-1])
+    leaf = parts[-1]
+    try:
+        try:
+            st = os.lstat(leaf, dir_fd=parent_fd)
+        except FileNotFoundError:
+            st = None
+        except OSError as exc:
+            sys.exit(f"cannot inspect output target {rel_path}: {exc}")
+        if st is not None:
+            if stat.S_ISLNK(st.st_mode):
+                sys.exit(f"refusing symlink output target: {rel_path}")
+            if not stat.S_ISREG(st.st_mode):
+                sys.exit(f"refusing non-regular output target: {rel_path}")
+
+        tmp_name: str | None = None
+        tmp_fd: int | None = None
+        for _ in range(TMP_ATTEMPTS):
+            candidate = f".{leaf}.{secrets.token_hex(8)}.tmp"
+            try:
+                tmp_fd = os.open(
+                    candidate,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                    FILE_MODE,
+                    dir_fd=parent_fd,
+                )
+                tmp_name = candidate
+                break
+            except FileExistsError:
+                continue
+            except OSError as exc:
+                sys.exit(f"cannot create temporary file for {rel_path}: {exc}")
+
+        if tmp_fd is None or tmp_name is None:
+            sys.exit(f"could not allocate temporary file for {rel_path}")
+
+        replaced = False
+        try:
+            try:
+                fh = os.fdopen(tmp_fd, "wb")
+            except Exception:
+                os.close(tmp_fd)
+                raise
+            with fh:
+                fh.write(data)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp_name, leaf, src_dir_fd=parent_fd, dst_dir_fd=parent_fd)
+            replaced = True
+            try:
+                os.fsync(parent_fd)
+            except OSError as exc:
+                sys.exit(f"failed to sync parent directory for {rel_path}: {exc}")
+        finally:
+            if not replaced:
+                try:
+                    os.unlink(tmp_name, dir_fd=parent_fd)
+                except FileNotFoundError:
+                    pass
+    finally:
+        if close_parent:
+            os.close(parent_fd)
+
+    return hashlib.sha256(data).hexdigest(), len(data)
+
+
+def encode_image(img: PILImage.Image, fmt: str, **save_kwargs: object) -> bytes:
+    buf = io.BytesIO()
+    img.save(buf, fmt, **save_kwargs)
+    return buf.getvalue()
 
 
 def validate_hex_color(name: str, value: object) -> str:
@@ -88,8 +491,10 @@ def draw_emblem_rgba(
     surface: tuple[int, int, int],
     amber: tuple[int, int, int],
     gray: tuple[int, int, int],
-) -> Image.Image:
+) -> PILImage.Image:
     """Draw a clean dark-theme geometric hexagonal emblem on transparent RGBA."""
+    from PIL import Image, ImageDraw
+
     scale = 4
     s = size * scale
     cx = s / 2.0
@@ -139,8 +544,10 @@ def draw_portrait_rgb(
     surface: tuple[int, int, int],
     amber: tuple[int, int, int],
     gray: tuple[int, int, int],
-) -> Image.Image:
+) -> PILImage.Image:
     """Draw a clean neutral geometric person-silhouette portrait placeholder."""
+    from PIL import Image, ImageDraw
+
     scale = 4
     s = size * scale
     cx = s / 2.0
@@ -214,12 +621,14 @@ def draw_portrait_rgb(
 
 
 def draw_og_card_rgb(
-    emblem: Image.Image,
+    emblem: PILImage.Image,
     ground: tuple[int, int, int],
     surface: tuple[int, int, int],
     amber: tuple[int, int, int],
-) -> Image.Image:
+) -> PILImage.Image:
     """Draw a 1200x630 dark-ground OG placeholder card with no text."""
+    from PIL import Image, ImageDraw
+
     card = Image.new("RGB", (1200, 630), ground)
     draw = ImageDraw.Draw(card)
 
@@ -234,6 +643,81 @@ def draw_og_card_rgb(
     return card
 
 
+def draw_post_header_rgb(
+    width: int,
+    height: int,
+    emblem: PILImage.Image,
+    ground: tuple[int, int, int],
+    surface: tuple[int, int, int],
+    amber: tuple[int, int, int],
+    gray: tuple[int, int, int],
+) -> PILImage.Image:
+    """Draw a neutral WxH dark-ground post or journal header placeholder with no text."""
+    from PIL import Image, ImageDraw
+
+    card = Image.new("RGB", (width, height), ground)
+    draw = ImageDraw.Draw(card)
+
+    mx = round(width * 0.05)
+    my = round(height * 0.075)
+    chamfer = max(16, round(min(width, height) * 0.05))
+    draw.polygon(chamfer_box(mx, my, width - mx, height - my, chamfer), fill=surface)
+
+    emblem_size = round(min(height * 0.68, width * 0.45))
+    rule_w = max(6, round(width * 0.008))
+    rule_h = max(4, round(height * 0.008))
+    gap = round(emblem_size * 0.62)
+    cx = width // 2
+    left_x = cx - gap - rule_w
+    right_x = cx + gap
+
+    # Vertical amber accent bars flanking the centered emblem.
+    draw.rectangle((left_x, 0, left_x + rule_w - 1, height - 1), fill=amber)
+    draw.rectangle((right_x, 0, right_x + rule_w - 1, height - 1), fill=amber)
+
+    # Top and bottom amber accent rules along the chamfered panel.
+    draw.rectangle(
+        (mx + chamfer, my, width - mx - chamfer, my + rule_h - 1), fill=amber
+    )
+    draw.rectangle(
+        (mx + chamfer, height - my - rule_h + 1, width - mx - chamfer, height - my),
+        fill=amber,
+    )
+
+    if emblem_size <= emblem.width:
+        scaled = emblem.resize((emblem_size, emblem_size), Image.Resampling.LANCZOS)
+    else:
+        scaled = draw_emblem_rgba(emblem_size, surface, amber, gray)
+    card.paste(
+        scaled, ((width - emblem_size) // 2, (height - emblem_size) // 2), scaled
+    )
+    return card
+
+
+def encode_post_header(card: PILImage.Image, fmt: str) -> bytes:
+    """Encode a post header placeholder as WEBP or JPEG with no metadata."""
+    if fmt == "WEBP":
+        return encode_image(card, "WEBP", quality=82, method=6)
+    if fmt == "JPEG":
+        return encode_image(card, "JPEG", quality=84, optimize=True)
+    sys.exit(f"unsupported post header format: {fmt!r}")
+
+
+def all_output_paths() -> list[str]:
+    paths = [
+        "static/brand/penguin-color.png",
+        "static/brand/penguin-glyph.svg",
+        *(f"static/brand/mascot-{size}.webp" for size in MASCOT_SIZES),
+        *(f"static/brand/favicon-{size}.png" for size in FAVICON_SIZES),
+        "static/brand/apple-touch-icon-180.png",
+        "static/brand/og-card.png",
+        "content/posts/new-site-no-php/featured.png",
+        *(f"static/brand/portrait-{size}.webp" for size in PORTRAIT_SIZES),
+        *(rel_path for rel_path, _, _, _ in POST_HEADER_SPECS),
+    ]
+    return paths
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
@@ -243,96 +727,121 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    root = args.out_root.resolve()
-    tokens_path = root / "brand/tokens.json"
-    if not tokens_path.is_file():
-        sys.exit(f"missing tokens file: {tokens_path}")
+    root_fd = open_out_root(args.out_root)
+    try:
+        tokens_text = read_confined_text(root_fd, "brand/tokens.json")
+        try:
+            tokens = json.loads(tokens_text, object_pairs_hook=_no_duplicate_keys)
+        except ValueError as exc:
+            sys.exit(f"invalid brand/tokens.json: {exc}")
+        if not isinstance(tokens, dict) or not isinstance(tokens.get("groups"), list):
+            sys.exit("brand/tokens.json missing groups list")
 
-    tokens = json.loads(tokens_path.read_text(encoding="utf-8"))
-    flat = {k: v for g in tokens["groups"] for k, v in g["tokens"].items()}
-    bg_hex = validate_hex_color("bg", flat.get("bg"))
-    surface_hex = validate_hex_color("surface", flat.get("surface"))
-    accent_hex = validate_hex_color("accent", flat.get("accent"))
-    gray_hex = validate_hex_color("gray", flat.get("gray"))
-    ground = hex_rgb(bg_hex)
-    surface = hex_rgb(surface_hex)
-    amber = hex_rgb(accent_hex)
-    gray = hex_rgb(gray_hex)
+        flat: dict[str, object] = {}
+        for group in tokens["groups"]:
+            if not isinstance(group, dict) or not isinstance(group.get("tokens"), dict):
+                sys.exit("brand/tokens.json has malformed group entry")
+            for k, v in group["tokens"].items():
+                flat[k] = v
 
-    brand_dir = root / "static/brand"
-    brand_dir.mkdir(parents=True, exist_ok=True)
-    post_dir = root / "content/posts/new-site-no-php"
-    post_dir.mkdir(parents=True, exist_ok=True)
+        bg_hex = validate_hex_color("bg", flat.get("bg"))
+        surface_hex = validate_hex_color("surface", flat.get("surface"))
+        accent_hex = validate_hex_color("accent", flat.get("accent"))
+        gray_hex = validate_hex_color("gray", flat.get("gray"))
+        ground = hex_rgb(bg_hex)
+        surface = hex_rgb(surface_hex)
+        amber = hex_rgb(accent_hex)
+        gray = hex_rgb(gray_hex)
 
-    outputs: list[pathlib.Path] = []
+        preflight_output_paths(root_fd, all_output_paths())
 
-    # 1. Transparent RGBA geometric emblem + SVG glyph.
-    emblem = draw_emblem_rgba(512, surface, amber, gray)
-    p_color = brand_dir / "penguin-color.png"
-    emblem.save(p_color, "PNG", optimize=True)
-    outputs.append(p_color)
+        from PIL import Image
 
-    p_glyph = brand_dir / "penguin-glyph.svg"
-    p_glyph.write_text(make_glyph_svg(accent_hex), encoding="utf-8")
-    outputs.append(p_glyph)
+        results: list[tuple[str, str, int]] = []
 
-    # 2. Dark-ground mascot WebPs (128, 256, 512).
-    mascot_base = Image.new("RGB", (512, 512), ground)
-    mascot_base.paste(emblem, (0, 0), emblem)
-    for size in MASCOT_SIZES:
-        out = brand_dir / f"mascot-{size}.webp"
-        img = (
-            mascot_base
-            if size == 512
-            else mascot_base.resize((size, size), Image.Resampling.LANCZOS)
+        def emit(rel_path: str, data: bytes) -> None:
+            digest, size = write_confined_bytes(root_fd, rel_path, data)
+            results.append((rel_path, digest, size))
+
+        # 1. Transparent RGBA geometric emblem + SVG glyph.
+        emblem = draw_emblem_rgba(512, surface, amber, gray)
+        emit(
+            "static/brand/penguin-color.png",
+            encode_image(emblem, "PNG", optimize=True),
         )
-        img.save(out, "WEBP", quality=82, method=6)
-        outputs.append(out)
-
-    # 3. Favicons (32, 192, 512) and Apple touch icon (180 on #0F0F0F).
-    for size in FAVICON_SIZES:
-        out = brand_dir / f"favicon-{size}.png"
-        img = (
-            emblem
-            if size == 512
-            else emblem.resize((size, size), Image.Resampling.LANCZOS)
+        emit(
+            "static/brand/penguin-glyph.svg",
+            make_glyph_svg(accent_hex).encode("utf-8"),
         )
-        img.save(out, "PNG", optimize=True)
-        outputs.append(out)
 
-    tile = Image.new("RGB", (180, 180), ground)
-    inner = emblem.resize((148, 148), Image.Resampling.LANCZOS)
-    tile.paste(inner, (16, 16), inner)
-    p_apple = brand_dir / "apple-touch-icon-180.png"
-    tile.save(p_apple, "PNG", optimize=True)
-    outputs.append(p_apple)
+        # 2. Dark-ground mascot WebPs (128, 256, 512).
+        mascot_base = Image.new("RGB", (512, 512), ground)
+        mascot_base.paste(emblem, (0, 0), emblem)
+        for size in MASCOT_SIZES:
+            img = (
+                mascot_base
+                if size == 512
+                else mascot_base.resize((size, size), Image.Resampling.LANCZOS)
+            )
+            emit(
+                f"static/brand/mascot-{size}.webp",
+                encode_image(img, "WEBP", quality=82, method=6),
+            )
 
-    # 4. OG card (1200x630) and byte-identical post featured copy.
-    card = draw_og_card_rgb(emblem, ground, surface, amber)
-    p_og = brand_dir / "og-card.png"
-    card.save(p_og, "PNG", optimize=True)
-    outputs.append(p_og)
+        # 3. Favicons (32, 192, 512) and Apple touch icon (180 on #0F0F0F).
+        for size in FAVICON_SIZES:
+            img = (
+                emblem
+                if size == 512
+                else emblem.resize((size, size), Image.Resampling.LANCZOS)
+            )
+            emit(
+                f"static/brand/favicon-{size}.png",
+                encode_image(img, "PNG", optimize=True),
+            )
 
-    p_featured = post_dir / "featured.png"
-    p_featured.write_bytes(p_og.read_bytes())
-    outputs.append(p_featured)
-
-    # 5. Neutral portrait placeholders (320, 640).
-    portrait_base = draw_portrait_rgb(640, ground, surface, amber, gray)
-    for size in PORTRAIT_SIZES:
-        out = brand_dir / f"portrait-{size}.webp"
-        img = (
-            portrait_base
-            if size == 640
-            else portrait_base.resize((size, size), Image.Resampling.LANCZOS)
+        tile = Image.new("RGB", (180, 180), ground)
+        inner = emblem.resize((148, 148), Image.Resampling.LANCZOS)
+        tile.paste(inner, (16, 16), inner)
+        emit(
+            "static/brand/apple-touch-icon-180.png",
+            encode_image(tile, "PNG", optimize=True),
         )
-        img.save(out, "WEBP", quality=80, method=6)
-        outputs.append(out)
 
-    for out in outputs:
-        rel = out.relative_to(root)
-        print(f"{rel} | {sha256(out)} | {out.stat().st_size} bytes")
-    return 0
+        # 4. OG card (1200x630) and byte-identical post featured copy.
+        card = draw_og_card_rgb(emblem, ground, surface, amber)
+        og_bytes = encode_image(card, "PNG", optimize=True)
+        emit("static/brand/og-card.png", og_bytes)
+        emit("content/posts/new-site-no-php/featured.png", og_bytes)
+
+        # 5. Neutral portrait placeholders (320, 640).
+        portrait_base = draw_portrait_rgb(640, ground, surface, amber, gray)
+        for size in PORTRAIT_SIZES:
+            img = (
+                portrait_base
+                if size == 640
+                else portrait_base.resize((size, size), Image.Resampling.LANCZOS)
+            )
+            emit(
+                f"static/brand/portrait-{size}.webp",
+                encode_image(img, "WEBP", quality=80, method=6),
+            )
+
+        # 6. Neutral post and journal featured header placeholders (12 files).
+        header_cache: dict[tuple[int, int], PILImage.Image] = {}
+        for rel_path, width, height, fmt in POST_HEADER_SPECS:
+            size_key = (width, height)
+            if size_key not in header_cache:
+                header_cache[size_key] = draw_post_header_rgb(
+                    width, height, emblem, ground, surface, amber, gray
+                )
+            emit(rel_path, encode_post_header(header_cache[size_key], fmt))
+
+        for rel_path, digest, size in results:
+            print(f"{rel_path} | {digest} | {size} bytes")
+        return 0
+    finally:
+        os.close(root_fd)
 
 
 if __name__ == "__main__":
