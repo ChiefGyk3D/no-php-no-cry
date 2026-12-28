@@ -59,7 +59,7 @@ Under [45 CFR § 164.404](https://www.law.cornell.edu/cfr/text/45/164.404), disc
 
 OCR addressed the timing directly in its [October 2022 cybersecurity newsletter](https://www.hhs.gov/hipaa/for-professionals/security/guidance/cybersecurity-newsletter-october-2022/index.html). It says the reporting period “begins when the incident is first known, not when the investigation of the incident is complete” even if it's initially unclear whether the incident qualifies as a breach.
 
-For a breach of unsecured protected health information affecting 500 or more people, [§ 164.408](https://www.law.cornell.edu/cfr/text/45/164.408) generally requires the organization to notify HHS at the same time it notifies affected individuals. Notice must go out without unreasonable delay, with 60 calendar days from discovery as the outer limit.
+For a breach of unsecured protected health information affecting 500 or more people, the organization generally has to notify both the affected individuals and [HHS through OCR](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408) **without unreasonable delay and no later than 60 calendar days after discovering the breach**. As OCR points out, even waiting until day 60 can be an unreasonable delay.
 
 There's also a provision for [a law enforcement delay under § 164.412](https://www.law.cornell.edu/cfr/text/45/164.412). OhioHealth says it contacted law enforcement. Did an official tell OhioHealth that sending notices would impede a criminal investigation or damage national security? That's a separate question, and I asked it.
 
