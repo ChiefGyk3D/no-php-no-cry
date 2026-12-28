@@ -1,7 +1,7 @@
 ---
 title: "OhioHealth’s data breach and the two dates I’m still asking for"
 date: 2026-12-28T12:00:00-05:00
-draft: true
+draft: false
 slug: "ohiohealth-breach-timeline"
 description: "OhioHealth went public 149 days after spotting suspicious activity. I asked when it considered the breach discovered and when it notified federal regulators."
 categories: ["Security"]
