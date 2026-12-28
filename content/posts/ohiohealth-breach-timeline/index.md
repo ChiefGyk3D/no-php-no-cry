@@ -77,6 +77,18 @@ I asked about the discovery date, the timing of the OCR notification, whether la
 >
 > Hope you have a great week.
 
+## A note on transparency
+
+In my follow-up correspondence with OhioHealth, I indicated that I wanted to provide them another opportunity to respond before proceeding with my public coverage.
+
+I've historically been transparent with my community about what I'm researching, what I'm working on, and the conversations I'm having with organizations. In keeping with that practice, I shared the publicly available timeline, my initial questions, and OhioHealth's original response on social media while awaiting further clarification.
+
+My intention was to hold off on publishing my full analysis and producing dedicated video or livestream coverage until OhioHealth had a reasonable opportunity to respond. I recognize that my original wording could reasonably have been interpreted more broadly, and I should have made that distinction clearer.
+
+I hold organizations accountable for their transparency and communication. I believe I should hold myself to that same standard.
+
+## Why that response concerns me
+
 Personally, I found that response pretty damn dismissive, and it concerns me for everyone who trusts OhioHealth with their data. It reads like the kind of blanket response you'd get if you asked AI to write a vague corporate email. I have no idea whether they used AI. I can't even tell if anyone bothered to look up either date.
 
 One of the first things we teach people in cybersecurity is the CIA triad. **Confidentiality, integrity, and availability.** Think about the chart your doctor pulls up when you walk into an exam room. Who can see it? Can your doctor trust that the medication list is accurate and nobody has tampered with it? Can they pull it up when they need it?
