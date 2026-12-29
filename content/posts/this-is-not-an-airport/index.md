@@ -1,7 +1,7 @@
 ---
 title: "People Kept Announcing Their Departures, So I Built Them an Airport"
 date: 2026-12-28T18:00:00-05:00
-draft: true
+draft: false
 image: "departures-board-tech.webp"
 imageAlt: "Page 4 of the This Is Not an Airport split-flap departures board showing six tech flights including DNS 053 to LOCALHOST with status UNRESOLVED and PR 042 to PRODUCTION ON A FRIDAY."
 compactThumb: true
