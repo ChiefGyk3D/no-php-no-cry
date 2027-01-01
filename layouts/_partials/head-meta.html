@@ -16,12 +16,11 @@
 {{- /* seoTitle (front matter) is the title for search results and cards when the on-page heading (title) is shorter; the home title is params.homeTitle. */ -}}
 {{- $title := cond .IsHome (site.Params.homeTitle | default site.Title) (.Params.seoTitle | default .Title) -}}
 {{- $pageURL := .Permalink -}}
-{{- if and (eq .Kind "section") (eq .Section "posts") -}}
-  {{- $pag := .Paginate .RegularPages 10 -}}
-  {{- if gt $pag.PageNumber 1 -}}
-    {{- $title = printf "%s (Page %d of %d)" $title $pag.PageNumber $pag.TotalPages -}}
-    {{- $desc = printf "%s (Page %d of %d.)" $desc $pag.PageNumber $pag.TotalPages -}}
-    {{- $pageURL = $pag.URL | absURL -}}
+{{- with .Scratch.Get "postsPager" -}}
+  {{- if gt .PageNumber 1 -}}
+    {{- $title = printf "%s (Page %d of %d)" $title .PageNumber .TotalPages -}}
+    {{- $desc = printf "%s (Page %d of %d.)" $desc .PageNumber .TotalPages -}}
+    {{- $pageURL = .URL | absURL -}}
   {{- end -}}
 {{- end -}}
 {{- $article := and .IsPage (in (slice "posts" "journal") .Section) -}}

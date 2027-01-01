@@ -5,6 +5,7 @@
 {{- $here := .RelPermalink -}}
 {{- if and (eq .Kind "section") (eq .Section "posts") -}}
   {{- $pag = .Paginate .RegularPages 10 -}}
+  {{- .Scratch.Set "postsPager" $pag -}}
   {{- if gt $pag.PageNumber 1 -}}
     {{- $pageNum = $pag.PageNumber -}}
     {{- $totalPages = $pag.TotalPages -}}

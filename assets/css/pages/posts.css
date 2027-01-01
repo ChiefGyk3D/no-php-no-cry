@@ -287,10 +287,6 @@
   .post-body thead th {
     color: CanvasText;
   }
-
-  .pagination {
-    display: none;
-  }
 }
 
 /* Posts pagination (issue 539). Zero-JS, tokens only, >= 44x44 px tap targets. */
@@ -371,5 +367,11 @@
   .pagination-current {
     background: Highlight;
     color: HighlightText;
+  }
+}
+
+@media print {
+  .pagination {
+    display: none;
   }
 }

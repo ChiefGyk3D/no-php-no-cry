@@ -13,11 +13,10 @@
   {{- if and (eq $p.Section "posts") (eq $p.Kind "section") }}{{ " " }}<a href="{{ "/search/" | relURL }}">Search and browse by tag</a>{{ end }}
   {{- if eq $p.Kind "term" }}<a href="{{ "/posts/" | relURL }}">All posts</a>{{ end }}
 </p>
-{{- $pag := false -}}
+{{- $pag := $p.Scratch.Get "postsPager" -}}
 {{- $entries := $p.Pages -}}
-{{- if and (eq $p.Kind "section") (eq $p.Section "posts") -}}
-  {{- $pag = $p.Paginate $p.RegularPages 10 -}}
-  {{- $entries = $pag.Pages -}}
+{{- with $pag -}}
+  {{- $entries = .Pages -}}
 {{- end -}}
 {{- range $entries.GroupByDate "2006" "desc" }}
 <section class="archive-group">
