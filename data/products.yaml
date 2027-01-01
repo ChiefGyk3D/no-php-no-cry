@@ -37,6 +37,8 @@
 # #492). Their descriptions were written for this page from the owner's notes,
 # except hamstudy.org: its description is a plain description of the site and
 # the owner should check it.
+# The RP2350 board addition and the Trezor check and description update come
+# from the owner's notes dated 2027-01-01 (issue #534).
 - group: Security hardware
   items:
     - name: YubiKey 5C NFC
@@ -45,10 +47,16 @@
       checked: 2026-10-24
       vendor: Amazon
       program: Amazon Associates
+    - name: RP2350 board (DIY HSM and FIDO2)
+      line: An inexpensive RP2350 microcontroller board you can flash with pico2hsm to build a Hardware Security Module or with pico-fido to learn how FIDO2 security keys work.
+      url: https://link.amazon/B01Dn9oL9
+      checked: 2027-01-01
+      vendor: Amazon
+      program: Amazon Associates
     - name: Trezor Hardware Wallet
-      line: Open-source hardware wallets for keeping cryptocurrency in cold storage.
+      line: Open-source hardware wallets for keeping cryptocurrency in cold storage, with supported models also doubling as FIDO2 security keys.
       url: https://affil.trezor.io/aff_c?offer_id=133&aff_id=32739
-      checked: 2026-10-24
+      checked: 2027-01-01
       vendor: Direct
 - group: Security and privacy software and services
   items:
