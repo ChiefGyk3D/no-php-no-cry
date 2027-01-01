@@ -1,7 +1,7 @@
 {{ define "main" }}
 <article class="page-about">
   <h1>{{ .Title }}</h1>
-  {{- with site.Data.about }}
+  {{- with hugo.Data.about }}
   <p class="about-lede">{{ .opener }}</p>
   {{- end }}
   <div class="about-layout">
@@ -12,36 +12,36 @@
       <img class="about-mascot" src="{{ "brand/mascot-128.webp" | relURL }}" srcset="{{ "brand/mascot-128.webp" | relURL }} 128w, {{ "brand/mascot-256.webp" | relURL }} 256w" sizes="(min-width: 60rem) 11rem, (min-width: 40rem) 5rem, 4rem" width="128" height="128" alt="ChiefGyk3D's penguin mascot">
     </div>
     <div class="panel">
-      {{- range site.Data.about.paragraphs }}
+      {{- range hugo.Data.about.paragraphs }}
       <p>{{ . }}</p>
       {{- end }}
-      {{- with site.Data.about.speaking }}
+      {{- with hugo.Data.about.speaking }}
       <p class="about-speaking">{{ .before }}{{ if and .url (strings.HasPrefix .url "https://") }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .link_text }}<span class="visually-hidden"> (opens in a new tab)</span></a>{{ else }}{{ .link_text }}{{ end }}{{ .after }}{{ with .role }} {{ . }}{{ end }}</p>
       {{- end }}
-      {{- with site.Data.about.mission }}
+      {{- with hugo.Data.about.mission }}
       <p class="about-mission">{{ . }}</p>
       {{- end }}
-      {{- with site.Data.about.built }}
+      {{- with hugo.Data.about.built }}
       <p class="about-mission">{{ . }}</p>
       {{- end }}
-      {{- with site.Data.about.creator }}
+      {{- with hugo.Data.about.creator }}
       <p class="about-mission">{{ . }}</p>
       {{- end }}
-      {{- with site.Data.about.closing }}
+      {{- with hugo.Data.about.closing }}
       <p class="about-closing">{{ . }}</p>
       {{- end }}
       <p class="resume-link">My <a href="{{ "/resume/" | relURL }}">resume</a> lists my skills, open-source projects, certifications, and education.</p>
       {{- /* Issue 407: nothing renders while params.businessSiteURL is empty. */}}
-      {{- partial "business-block.html" (dict "text" site.Data.business.about_block "class" "about-mission") }}
+      {{- partial "business-block.html" (dict "text" hugo.Data.business.about_block "class" "about-mission") }}
     </div>
   </div>
 
   <div class="about-projects">
   <h2 id="projects">Current projects</h2>
   {{- /* The six tiles are named in data/about.yaml (project_tiles) and read from data/resume.yaml, so the lines stay in sync with the resume. */}}
-  {{- $all := site.Data.resume.projects }}
+  {{- $all := hugo.Data.resume.projects }}
   <ul class="tile-grid project-tiles">
-    {{- range site.Data.about.project_tiles }}
+    {{- range hugo.Data.about.project_tiles }}
     {{- $name := . }}
     {{- $hit := where $all "name" $name }}
     {{- if ne (len $hit) 1 }}{{ errorf "about project tile %q is not exactly one entry in data/resume.yaml" $name }}{{ end }}
@@ -50,7 +50,7 @@
     <li><a class="tile" href="{{ .url }}" target="_blank" rel="noopener"><strong>{{ .name }}</strong><span class="meta"> {{ .line }}</span><span class="visually-hidden"> (GitHub, opens in a new tab)</span></a></li>
     {{- end }}
     {{- end }}
-    {{- with site.Data.about.projects_more_url }}
+    {{- with hugo.Data.about.projects_more_url }}
     {{- if not (strings.HasPrefix . "https://") }}{{ errorf "about projects_more_url is not https" }}{{ end }}
     <li class="tile-more"><a class="tile" href="{{ . }}" target="_blank" rel="noopener"><strong>More projects on GitHub</strong><span class="meta"> There is plenty more than fits here. Everything else I build is on my GitHub profile.</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
     {{- end }}
@@ -58,7 +58,7 @@
   </div>
   </div>
 
-  {{- with site.Data.about }}
+  {{- with hugo.Data.about }}
   <section class="about-skills" aria-labelledby="skills">
     <h2 id="skills">{{ .skills_heading }}</h2>
     <div class="skill-groups">
@@ -73,7 +73,7 @@
   {{- end }}
 
   {{- /* Issue 196: At a glance and Hardware and homelab, read from data/about.yaml. Definition lists (not h3) so the cards add no skill-group headings. */}}
-  {{- with site.Data.about }}
+  {{- with hugo.Data.about }}
   {{- $sections := slice (dict "id" "glance" "heading" .glance_heading "cards" .glance "modifier" " fact-grid-wide") (dict "id" "homelab" "heading" .homelab_heading "cards" .homelab "intro" .homelab_intro) }}
   {{- range $sections }}
   {{- if .cards }}
