@@ -75,7 +75,7 @@ LIMITS = {
 # Each post adds a card and thumbnails to the one Posts index page. Pagination
 # is the real fix and is tracked in a follow-up issue.
 PAGE_TOTAL_OVERRIDES = {
-    "/posts/index.html": 170 * KB,
+    "/posts/index.html": 256 * KB,
 }
 SCRIPT_EXT = {"js", "mjs", "cjs"}
 TEXT_EXT = {"html", "css", "svg", "xml", "txt", "ttf", "webmanifest", "asc"} | SCRIPT_EXT
