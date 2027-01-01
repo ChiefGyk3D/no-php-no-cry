@@ -71,14 +71,14 @@
       </ul>
       {{- /* Social icon row (issue 169): icons only, one link per data/socials.yaml entry with an https url (an empty url is "not live" and is skipped, as on /social/). Entries with footer_only (none today) appear here and nowhere else; they come last in the data and carry rel="noopener" only. Placed under the sign-off line and above the copyright. On a wide screen the row is two balanced rows: the per-row count is half the live count, rounded up (7 icons are 4 over 3), written as a class because the strict CSP forbids inline styles; the CSS caps the list at that many icons so flex-wrap breaks it evenly, centered. On a phone the cap is the screen width and the icons wrap on their own. The Tip/Ko-fi/Patreon/Shop row is not repeated here: /support/ carries it. rel="me" is on the link as well as in the head (head-meta.html). */ -}}
       {{- $live := slice }}
-      {{- range site.Data.socials }}{{ if strings.HasPrefix .url "https://" }}{{ $live = $live | append . }}{{ end }}{{ end }}
+      {{- range hugo.Data.socials }}{{ if strings.HasPrefix .url "https://" }}{{ $live = $live | append . }}{{ end }}{{ end }}
       <div class="footer-meta">
         <p class="footer-line">You're not dead until you stop learning. Happy Hacking.</p>
         {{- /* Issue 407: the business-site footer line; the link text sits inside the sentence. Nothing renders while params.businessSiteURL is empty. */}}
         {{- with partial "business-url.html" "/" }}
-        {{- $parts := split site.Data.business.footer_line site.Data.business.link_text }}
+        {{- $parts := split hugo.Data.business.footer_line hugo.Data.business.link_text }}
         {{- if ne (len $parts) 2 }}{{ errorf "data/business.yaml footer_line must contain link_text exactly once" }}{{ end }}
-        <p class="footer-line footer-business">{{ index $parts 0 }}<a href="{{ . }}" rel="noopener">{{ site.Data.business.link_text }}<span class="visually-hidden"> (external site)</span></a>{{ index $parts 1 }}</p>
+        <p class="footer-line footer-business">{{ index $parts 0 }}<a href="{{ . }}" rel="noopener">{{ hugo.Data.business.link_text }}<span class="visually-hidden"> (external site)</span></a>{{ index $parts 1 }}</p>
         {{- end }}
         {{- with $live }}
         <nav class="footer-social" aria-label="Social profiles">

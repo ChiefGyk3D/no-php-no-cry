@@ -80,7 +80,7 @@
   {{- $static = $static | append (printf "/%s /posts/ 301" $y) (printf "/%s/ /posts/ 301" $y) (printf "/%s /posts/ 301" $ym) (printf "/%s/ /posts/ 301" $ym) -}}
 {{- end -}}
 {{- /* 6. old upload addresses */ -}}
-{{- range site.Data.legacy_uploads -}}
+{{- range hugo.Data.legacy_uploads -}}
   {{- $from := printf "%v" .from -}}
   {{- $to := printf "%v" .to -}}
   {{- if not (and (findRE `^/wp-content/uploads/[A-Za-z0-9._~/%-]+$` $from 1) (findRE `^/[A-Za-z0-9._~%-][A-Za-z0-9._~/%-]*$` $to 1)) -}}
