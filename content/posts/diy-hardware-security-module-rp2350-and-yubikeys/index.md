@@ -42,7 +42,7 @@ For a high-volume signing service you may need to do that unattended thousands o
 
 If you're an enterprise, don't cheap out on this. Buy an HSM with the physical tamper resistance, throughput and vendor support you need. If you need FIPS validation, check the actual model, firmware and approved configuration. The YubiHSM 2 FIPS is a separate product. That $650 price is for the standard one.
 
-I personally know mcarey42 through my cybersecurity circles and I'll vouch for them. They're the developer behind [pico2hsm](https://github.com/mcarey42/pico2hsm), and I've actually built and used one myself.
+I personally know mcarey42 through my cybersecurity circles and I'll vouch for them. They're the developer behind [pico2hsm](https://github.com/mcarey42/pico2hsm). I recently [built one live on stream](https://www.youtube.com/live/NQvbe0XYbYo) and tinkered with it myself.
 
 It's open source SmartCard-HSM firmware written in Rust for off-the-shelf RP2350 boards like the [Raspberry Pi Pico 2](https://link.amazon/B01Dn9oL9) (Amazon link, I earn a commission on qualifying purchases). I also keep links to hardware on my [products page](/products/).
 
