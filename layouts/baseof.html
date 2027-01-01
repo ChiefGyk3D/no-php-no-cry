@@ -3,7 +3,7 @@
 {{- $totalPages := 0 -}}
 {{- $canonURL := .Permalink -}}
 {{- $here := .RelPermalink -}}
-{{- if and (eq .Kind "section") (eq .Section "posts") -}}
+{{- if and (eq .Kind "section") (eq .Section "posts") (gt (len .RegularPages) 10) -}}
   {{- $pag = .Paginate .RegularPages 10 -}}
   {{- .Scratch.Set "postsPager" $pag -}}
   {{- if gt $pag.PageNumber 1 -}}
