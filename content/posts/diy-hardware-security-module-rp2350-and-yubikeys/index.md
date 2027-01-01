@@ -1,5 +1,5 @@
 ---
-title: "I Built an RP2350 Hardware Security Module and I'm Still Buying YubiKeys"
+title: "Can a $6 Raspberry Pi Pico Replace Your YubiKey?"
 date: 2027-01-01T17:45:00-05:00
 draft: false
 description: "I built and tested pico2hsm on an RP2350. Here's why I want more than one, and why I still carry a YubiKey."
