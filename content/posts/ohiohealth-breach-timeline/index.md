@@ -1,7 +1,7 @@
 ---
 title: "OhioHealth’s data breach and the two dates I’m still asking for"
 date: 2026-12-28T12:00:00-05:00
-draft: true
+draft: false
 slug: "ohiohealth-breach-timeline"
 description: "OhioHealth went public 149 days after spotting suspicious activity. I asked when it considered the breach discovered and when it notified federal regulators."
 categories: ["Security"]
@@ -59,7 +59,7 @@ Under [45 CFR § 164.404](https://www.law.cornell.edu/cfr/text/45/164.404), disc
 
 OCR addressed the timing directly in its [October 2022 cybersecurity newsletter](https://www.hhs.gov/hipaa/for-professionals/security/guidance/cybersecurity-newsletter-october-2022/index.html). It says the reporting period “begins when the incident is first known, not when the investigation of the incident is complete” even if it's initially unclear whether the incident qualifies as a breach.
 
-For a breach of unsecured protected health information affecting 500 or more people, the organization generally has to notify both the affected individuals and [HHS through OCR](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408) **without unreasonable delay and no later than 60 calendar days after discovering the breach**. As OCR points out, even waiting until day 60 can be an unreasonable delay.
+For a breach of unsecured protected health information affecting 500 or more people, the organization generally has to notify affected individuals **without unreasonable delay and no later than 60 calendar days after discovering the breach**, and notify [HHS through OCR](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.408) contemporaneously with those individual notices under 45 CFR § 164.408(b) (subject to that same 60-day outer limit). As OCR points out, even waiting until day 60 can be an unreasonable delay.
 
 There's also a provision for [a law enforcement delay under § 164.412](https://www.law.cornell.edu/cfr/text/45/164.412). OhioHealth says it contacted law enforcement. Did an official tell OhioHealth that sending notices would impede a criminal investigation or damage national security? That's a separate question, and I asked it.
 
