@@ -445,8 +445,8 @@ if python3 -I -c "import PIL" >/dev/null 2>&1; then
     if gen_clean_out="$(python3 -I "$gen_tool" --out-root "$work/gen-clean" 2>&1)"; then
         gen_count="$(printf '%s\n' "$gen_clean_out" | wc -l)"
         tmp_leftovers="$(find "$work/gen-clean" -name '.*.tmp' | wc -l)"
-        if [[ "$gen_count" -ne 25 ]]; then
-            bad "clean generator expected 25 output lines, got $gen_count"
+        if [[ "$gen_count" -ne 26 ]]; then
+            bad "clean generator expected 26 output lines, got $gen_count"
         elif [[ "$tmp_leftovers" -ne 0 ]]; then
             bad "clean generator left $tmp_leftovers temporary file(s)"
         elif ! cmp -s "$work/gen-clean/static/brand/og-card.png" "$work/gen-clean/content/posts/new-site-no-php/featured.png"; then
@@ -455,7 +455,7 @@ if python3 -I -c "import PIL" >/dev/null 2>&1; then
 import pathlib, stat, sys
 root = pathlib.Path(sys.argv[1])
 lines = [ln.strip() for ln in sys.argv[2].splitlines() if ln.strip()]
-assert len(lines) == 25, len(lines)
+assert len(lines) == 26, len(lines)
 for ln in lines:
     rel = ln.split(" | ", 1)[0]
     p = root / rel
@@ -466,7 +466,7 @@ PY
         then
             bad "clean generator outputs were not all non-empty regular files"
         else
-            ok "clean generator produces 25 regular files with zero temp leftovers"
+            ok "clean generator produces 26 regular files with zero temp leftovers"
         fi
     else
         bad "clean generator failed: $gen_clean_out"

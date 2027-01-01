@@ -4,9 +4,9 @@
 Usage:
   python3 -I scripts/gen-placeholder-assets.py [--out-root DIR]
 
-Produces the 25 neutral geometric placeholder files for the public repository
+Produces the 26 neutral geometric placeholder files for the public repository
 (the 4 chamfered frame SVGs are generated separately by scripts/gen-frame-art.py,
-for 29 public placeholders in total):
+for 30 public placeholders in total):
 
   static/brand/penguin-color.png          512x512 RGBA transparent geometric emblem
   static/brand/penguin-glyph.svg          500x500 single-color #FBB03B SVG glyph
@@ -21,7 +21,7 @@ for 29 public placeholders in total):
   content/posts/new-site-no-php/featured.png  byte-identical copy of og-card.png
   static/brand/portrait-320.webp          320x320 neutral silhouette WebP
   static/brand/portrait-640.webp          640x640 neutral silhouette WebP
-  12 post and journal featured.{webp,jpg} neutral same-dimension header placeholders
+  13 post and journal featured.{webp,jpg} neutral same-dimension header placeholders
 
 Requires Pillow (PIL). Writes no EXIF, XMP, IPTC, or text metadata.
 Refuses symlinks at --out-root, in any traversed directory component, or at any
@@ -108,6 +108,12 @@ POST_HEADER_SPECS: tuple[tuple[str, int, int, str], ...] = (
         "WEBP",
     ),
     ("content/posts/my-ai-harness-is-the-shit/featured.webp", 1400, 735, "WEBP"),
+    (
+        "content/posts/diy-hardware-security-module-rp2350-and-yubikeys/featured.webp",
+        1200,
+        630,
+        "WEBP",
+    ),
 )
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 MAX_TOKENS_BYTES = 1024 * 1024

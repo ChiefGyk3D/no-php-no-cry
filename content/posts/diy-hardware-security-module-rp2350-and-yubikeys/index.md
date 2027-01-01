@@ -5,7 +5,7 @@ draft: true
 description: "I built and tested pico2hsm on an RP2350. Here's why I want more than one, and why I still carry a YubiKey."
 slug: "diy-hardware-security-module-rp2350-and-yubikeys"
 image: "featured.webp"
-imageAlt: "Gold hexagon with nested diamonds on a dark gray background."
+imageAlt: "A cartoon penguin holding a glowing USB-C hardware security key beside a dark-and-amber RP2350 microcontroller board with a glowing padlock-shield chip over circuit traces."
 categories: ["Security"]
 tags: ["rp2350", "hsm", "yubikey", "fido2", "webauthn", "totp", "ci-cd"]
 syndicate: false
