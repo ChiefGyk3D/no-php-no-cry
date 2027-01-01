@@ -81,24 +81,25 @@ mutate page-over-total page-total 'head -c 100000 /dev/urandom > brand/pic.webp;
 mutate post-text-heavy post-no-images 'head -c 28000 /dev/urandom > fonts/j.woff2; head -c 29000 /dev/urandom > fonts/k.woff2; head -c 75000 /dev/urandom > brand/x.bin; printf "%s" "body{background:url(../brand/x.bin)}@font-face{src:url(../fonts/j.woff2)}@font-face{src:url(../fonts/k.woff2)}" > css/site.css'
 mutate missing-file missing-asset 'rm brand/pic.webp'
 
-# The Posts index alone has a 170 KB page-total allowance. Its growing list of
+# The Posts index alone has a 256 KB page-total allowance. Its growing list of
 # cards and thumbnails needs the exception until pagination is implemented.
-posts_160="$work/posts-160"
-make_site "$posts_160"
-mkdir -p "$posts_160/posts"
-head -c 100000 /dev/urandom >"$posts_160/brand/posts-a.webp"
-head -c 63700 /dev/urandom >"$posts_160/brand/posts-b.webp"
-printf '%s' '<!doctype html><title>posts</title><img src=/brand/posts-a.webp><img src=/brand/posts-b.webp>' >"$posts_160/posts/index.html"
-if python3 -I "$root/scripts/check-budget.py" "$posts_160" >"$work/posts-160.out" 2>&1; then
-    pass "Posts index at 160 KB passes"
+posts_246="$work/posts-246"
+make_site "$posts_246"
+mkdir -p "$posts_246/posts"
+head -c 100000 /dev/urandom >"$posts_246/brand/posts-a.webp"
+head -c 100000 /dev/urandom >"$posts_246/brand/posts-b.webp"
+head -c 51900 /dev/urandom >"$posts_246/brand/posts-c.webp"
+printf '%s' '<!doctype html><title>posts</title><img src=/brand/posts-a.webp><img src=/brand/posts-b.webp><img src=/brand/posts-c.webp>' >"$posts_246/posts/index.html"
+if python3 -I "$root/scripts/check-budget.py" "$posts_246" >"$work/posts-246.out" 2>&1; then
+    pass "Posts index at 246 KB passes"
 else
-    fail "Posts index at 160 KB failed: $(cat "$work/posts-160.out")"
+    fail "Posts index at 246 KB failed: $(cat "$work/posts-246.out")"
 fi
 
-posts_171="$work/posts-171"
-cp -r "$posts_160" "$posts_171"
-head -c 74964 /dev/urandom >"$posts_171/brand/posts-b.webp"
-expect_fail "Posts index at 171 KB" page-total "$posts_171"
+posts_257="$work/posts-257"
+cp -r "$posts_246" "$posts_257"
+head -c 63000 /dev/urandom >"$posts_257/brand/posts-c.webp"
+expect_fail "Posts index at 257 KB" page-total "$posts_257"
 
 other_154="$work/other-154"
 make_site "$other_154"
