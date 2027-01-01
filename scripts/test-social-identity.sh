@@ -47,7 +47,7 @@ P().feed(open(sys.argv[1], encoding="utf-8").read())
 PY
 }
 
-post="$(find "$pub/posts" -mindepth 2 -name index.html | head -n 1)"
+post="$(find "$pub/posts" -mindepth 2 -name index.html -print -quit)"
 entry="$pub/journal/a-threat-model-for-a-static-site/index.html"
 for f in "$post" "$entry"; do
     got="$(creators "$f")"
