@@ -60,6 +60,10 @@
 {{- /* 2. feeds */ -}}
 {{- $static = $static | append "/feed /feed/index.xml 301" "/feed/ /feed/index.xml 301" "/feed/atom /feed/index.xml 301" "/feed/atom/ /feed/index.xml 301" "/comments/feed /feed/index.xml 301" "/comments/feed/ /feed/index.xml 301" -}}
 {{- $static = $static | append "/wp-sitemap.xml /sitemap.xml 301" -}}
+{{- /* 2b. paginated /posts/ page 1 alias stub (issue 539): Hugo writes posts/page/1/index.html as a meta-refresh redirect to /posts/ whenever /posts/ spans multiple pages. */ -}}
+{{- with site.GetPage "/posts" }}{{- if gt (len .RegularPages) 10 -}}
+  {{- $static = $static | append "/posts/page/1 /posts/ 301" "/posts/page/1/ /posts/ 301" -}}
+{{- end }}{{- end -}}
 {{- /* 3. categories */ -}}
 {{- range site.Taxonomies.categories -}}
   {{- $slug := path.Base (strings.TrimSuffix "/" .Page.RelPermalink) -}}

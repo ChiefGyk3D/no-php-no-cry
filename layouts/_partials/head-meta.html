@@ -15,6 +15,15 @@
 {{- end -}}
 {{- /* seoTitle (front matter) is the title for search results and cards when the on-page heading (title) is shorter; the home title is params.homeTitle. */ -}}
 {{- $title := cond .IsHome (site.Params.homeTitle | default site.Title) (.Params.seoTitle | default .Title) -}}
+{{- $pageURL := .Permalink -}}
+{{- if and (eq .Kind "section") (eq .Section "posts") -}}
+  {{- $pag := .Paginate .RegularPages 10 -}}
+  {{- if gt $pag.PageNumber 1 -}}
+    {{- $title = printf "%s (Page %d of %d)" $title $pag.PageNumber $pag.TotalPages -}}
+    {{- $desc = printf "%s (Page %d of %d.)" $desc $pag.PageNumber $pag.TotalPages -}}
+    {{- $pageURL = $pag.URL | absURL -}}
+  {{- end -}}
+{{- end -}}
 {{- $article := and .IsPage (in (slice "posts" "journal") .Section) -}}
 {{- $name := site.Params.author.name | default "ChiefGyk3D" -}}
 {{- $home := "/" | absURL -}}
@@ -32,7 +41,7 @@
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:type" content="{{ cond $article "article" "website" }}">
-<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:url" content="{{ $pageURL }}">
 <meta property="og:image" content="{{ $image }}">
 {{- if $sized }}
 <meta property="og:image:width" content="{{ $ogW }}">

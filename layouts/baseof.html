@@ -1,14 +1,28 @@
+{{- $pag := false -}}
+{{- $pageNum := 0 -}}
+{{- $totalPages := 0 -}}
+{{- $canonURL := .Permalink -}}
+{{- $here := .RelPermalink -}}
+{{- if and (eq .Kind "section") (eq .Section "posts") -}}
+  {{- $pag = .Paginate .RegularPages 10 -}}
+  {{- if gt $pag.PageNumber 1 -}}
+    {{- $pageNum = $pag.PageNumber -}}
+    {{- $totalPages = $pag.TotalPages -}}
+    {{- $canonURL = $pag.URL | absURL -}}
+    {{- $here = $pag.URL -}}
+  {{- end -}}
+{{- end -}}
 <!doctype html>
 <html lang="{{ site.Language.Locale | default "en-us" }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ if .IsHome }}{{ site.Params.homeTitle | default site.Title }}{{ else if eq .Kind "term" }}{{ (.Data.Singular | default "term") | humanize }}: {{ .Title }} | {{ site.Title }}{{ else }}{{ .Params.seoTitle | default .Title }} | {{ site.Title }}{{ end }}</title>
+  <title>{{ if .IsHome }}{{ site.Params.homeTitle | default site.Title }}{{ else if eq .Kind "term" }}{{ (.Data.Singular | default "term") | humanize }}: {{ .Title }} | {{ site.Title }}{{ else if $pageNum }}{{ .Params.seoTitle | default .Title }} (Page {{ $pageNum }} of {{ $totalPages }}) | {{ site.Title }}{{ else }}{{ .Params.seoTitle | default .Title }} | {{ site.Title }}{{ end }}</title>
   {{- partial "head-meta.html" . }}
   {{- if eq (partial "environment.html" .) "staging" }}
   <meta name="robots" content="noindex, nofollow">
   {{- end }}
-  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="canonical" href="{{ $canonURL }}">
   {{- /* The site feed (/feed/index.xml) on every page; a list page also names its own feed. */}}
   {{- with site.Home.OutputFormats.Get "feed" }}
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .Permalink }}">
@@ -39,7 +53,7 @@
           <button class="btn btn-ghost nav-toggle{{ partial "btn-frame.html" (dict "kind" "ghost" "ctx" "nav-toggle") }}" type="button" popovertarget="nav-list">Menu</button>
           <ul id="nav-list" popover>
             {{- /* aria-current="page" marks the link whose URL is this page; a post under /posts/ is not that page, so the Posts link stays plain there. */}}
-            {{- $here := .RelPermalink }}
+            {{- /* $here is set at the top of baseof.html so paginated /posts/page/N/ does not mark /posts/ current. */}}
             <li><a href="{{ "/" | relURL }}"{{ if eq $here ("/" | relURL) }} aria-current="page"{{ end }}>Home</a></li>
             <li><a href="{{ "/posts/" | relURL }}"{{ if eq $here ("/posts/" | relURL) }} aria-current="page"{{ end }}>Posts</a></li>
             {{- with site.GetPage "/journal" }}{{ if .RegularPages }}
