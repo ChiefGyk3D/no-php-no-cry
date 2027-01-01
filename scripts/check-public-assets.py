@@ -4,11 +4,11 @@
 Usage: python3 -I scripts/check-public-assets.py [repo-root]
 
 Enforces EXPECTED_PLACEHOLDER_SHA256 (the authoritative pinned SHA-256 baseline
-for all 29 public placeholders) and verifies that:
+for all 30 public placeholders) and verifies that:
   1. neither brand/public-placeholders.json nor brand/approved-assets.txt
      traverses or is a symlink (both are opened with O_NOFOLLOW as regular files),
   2. brand/approved-assets.txt has no malformed lines or duplicate paths,
-  3. brand/public-placeholders.json contains the exact 29 pinned paths in
+  3. brand/public-placeholders.json contains the exact 30 pinned paths in
      EXPECTED_PLACEHOLDER_SHA256 with matching SHA-256 digests (no missing
      entries, no unpinned entries, and no altered digests),
   4. every placeholder path stays inside repo-root with no symlink in any path
@@ -42,7 +42,7 @@ EXCLUDED_BRAND_SUBDIRS = frozenset({"icons", "share"})
 POST_FEATURED_PATH = "content/posts/new-site-no-php/featured.png"
 OG_CARD_PATH = "static/brand/og-card.png"
 
-# Authoritative pinned SHA-256 digests for all 29 public placeholders.
+# Authoritative pinned SHA-256 digests for all 30 public placeholders.
 # Updating any placeholder intentionally requires a code-reviewed change here
 # alongside brand/public-placeholders.json and brand/approved-assets.txt.
 EXPECTED_PLACEHOLDER_SHA256: Mapping[str, str] = MappingProxyType(
@@ -57,6 +57,9 @@ EXPECTED_PLACEHOLDER_SHA256: Mapping[str, str] = MappingProxyType(
             "7931bc1b959ad575d1629bc299c951a1f6eeab82290dc345fe7ef664d11dde56"
         ),
         "content/posts/closing-the-lid-killed-my-cellular-modem/featured.webp": (
+            "f26848001a1c9378dc0cf162c57a6153ef0acd62d64d769d42153988d52c99a3"
+        ),
+        "content/posts/diy-hardware-security-module-rp2350-and-yubikeys/featured.webp": (
             "f26848001a1c9378dc0cf162c57a6153ef0acd62d64d769d42153988d52c99a3"
         ),
         "content/posts/fafo-agent-observability/featured.webp": (
