@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- with site.Data.resume }}
+{{- with hugo.Data.resume }}
 <article class="resume">
   <div class="resume-head">
     {{- /* A small portrait (published, metadata-stripped copy; brand/ICONS.md, Portrait). Eager: it is above the fold. Screen only: hidden in print. */}}
@@ -23,7 +23,7 @@
   </section>
 
   {{- /* Issue 262: Background reuses the owner-approved About bio (data/about.yaml); nothing is copied, so the two pages cannot drift. */}}
-  {{- with site.Data.about }}
+  {{- with hugo.Data.about }}
   <section aria-labelledby="r-background">
     <h2 id="r-background" class="hud-heading">Background</h2>
     <div class="resume-summary">
@@ -54,7 +54,7 @@
   </section>
 
   {{- /* The About skills text (data/about.yaml), the detail behind the skill groups above. */}}
-  {{- with site.Data.about }}
+  {{- with hugo.Data.about }}
   {{- with .skills }}
   <section aria-labelledby="r-tools">
     <h2 id="r-tools" class="hud-heading">Tools and platforms</h2>
@@ -107,11 +107,11 @@
     {{- end }}
   </section>
 
-  {{- with site.Data.about }}
+  {{- with hugo.Data.about }}
   {{- with .homelab }}
   <section aria-labelledby="r-homelab">
     <h2 id="r-homelab" class="hud-heading">Homelab and engineering practice</h2>
-    {{- with $.Site.Data.about.homelab_intro }}
+    {{- with hugo.Data.about.homelab_intro }}
     <p>{{ . }}</p>
     {{- end }}
     <dl class="resume-detail">
@@ -158,7 +158,7 @@
 
   <section aria-labelledby="r-creator">
     <h2 id="r-creator" class="hud-heading">Creator and teaching work</h2>
-    {{- with site.Data.about.mission }}
+    {{- with hugo.Data.about.mission }}
     <p>{{ . }}</p>
     {{- end }}
     {{- with .creator }}
@@ -168,7 +168,7 @@
     </ul>
     <p>{{ .outro }}</p>
     {{- end }}
-    {{- with site.Data.about.closing }}
+    {{- with hugo.Data.about.closing }}
     <p class="resume-closing">{{ . }}</p>
     {{- end }}
   </section>
@@ -184,7 +184,7 @@
     <h2 id="r-contact" class="hud-heading">Contact</h2>
     <p>{{ .contact }} <a href="{{ .contact_url | relURL }}">{{ .contact_link_text }}</a>.</p>
     {{- /* Issue 407: nothing renders while params.businessSiteURL is empty. */}}
-    {{- partial "business-block.html" (dict "text" site.Data.business.resume_block "class" "resume-business") }}
+    {{- partial "business-block.html" (dict "text" hugo.Data.business.resume_block "class" "resume-business") }}
   </section>
 </article>
 {{- end }}

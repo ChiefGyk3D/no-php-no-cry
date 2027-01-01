@@ -42,7 +42,7 @@ assert "path" not in module and "FN31pr" not in module
 PY
 
 grep -q 'printf "/e/c/%s"' "$root/layouts/_markup/render-link.html"
-grep -q 'site.Data.analytics_hosts' "$root/layouts/_markup/render-link.html"
+grep -q 'hugo.Data.analytics_hosts' "$root/layouts/_markup/render-link.html"
 grep -q 'relURL' "$root/layouts/_markup/render-link.html"
 
 echo "test-outbound-clicks: ok"

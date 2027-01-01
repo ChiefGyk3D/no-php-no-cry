@@ -9,8 +9,8 @@
   Frames (docs/borders.md): the title plate is the one L2, each panel an L1, no L3.
 */ -}}
 {{ define "main" }}
-{{- $t := site.Data.contact }}
-{{- $c := site.Data.about.contact | default dict }}
+{{- $t := hugo.Data.contact }}
+{{- $c := hugo.Data.about.contact | default dict }}
 {{- $complete := partial "contact-complete.html" . }}
 <article class="page-contact">
   <div class="title-block bx l2">
@@ -25,7 +25,7 @@
       <ul class="contact-links">
         {{- range slice "Discord" "Matrix" }}
         {{- $n := . }}
-        {{- $hit := where site.Data.socials "name" $n }}
+        {{- $hit := where hugo.Data.socials "name" $n }}
         {{- if ne (len $hit) 1 }}{{ errorf "contact page: %q is not exactly one entry in data/socials.yaml" $n }}{{ end }}
         {{- with index $hit 0 }}
         {{- if not (strings.HasPrefix .url "https://") }}{{ errorf "contact page: the %s link is not https" $n }}{{ end }}
@@ -47,9 +47,9 @@
       <p>{{ $t.business_text }}{{ if not $complete }} {{ $t.business_soon }}{{ end }}</p>
       {{- /* Issue 414: send hiring requests to the business site. Rendered only while params.businessSiteURL is set (valid https); nothing otherwise, so the page is unchanged. It sits in the Email panel, before the address, where the other column has the room (the page is a short page under the 1920x930 fit rule). */ -}}
       {{- with partial "business-url.html" "/" }}
-      {{- $parts := split site.Data.business.contact_notice "LINK_TEXT" }}
+      {{- $parts := split hugo.Data.business.contact_notice "LINK_TEXT" }}
       {{- if ne (len $parts) 2 }}{{ errorf "data/business.yaml contact_notice must contain LINK_TEXT exactly once" }}{{ end }}
-      <p class="contact-notice">{{ index $parts 0 }}<a href="{{ . }}" rel="noopener">{{ site.Data.business.contact_notice_link_text }}<span class="visually-hidden"> (external site)</span></a>{{ index $parts 1 }}</p>
+      <p class="contact-notice">{{ index $parts 0 }}<a href="{{ . }}" rel="noopener">{{ hugo.Data.business.contact_notice_link_text }}<span class="visually-hidden"> (external site)</span></a>{{ index $parts 1 }}</p>
       {{- end }}
       {{- if $complete }}
       {{ "<!--email_off-->" | safeHTML }}<p class="contact-email">Email: {{ if site.Params.emailAsImage -}}

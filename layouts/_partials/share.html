@@ -13,7 +13,7 @@
 <div class="share panel" role="group" aria-label="Share this post">
   <span class="share-title meta" aria-hidden="true">Share</span>
   <ul class="share-list">
-    {{- range site.Data.share }}
+    {{- range hugo.Data.share }}
     {{- $t := .template }}
     {{- if or (eq .kind "intent") (eq .kind "mailto") }}
       {{- if and $t (or $image (not (strings.Contains $t "{image}"))) }}
