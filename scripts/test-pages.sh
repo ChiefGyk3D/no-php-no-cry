@@ -1737,6 +1737,121 @@ else
     pass "guard: an iframe fails"
 fi
 
+# Posts pagination (issue 539): /posts/ paginates at 10 posts per page; /journal/ stays unpaginated.
+pagination_check() { # <pub-dir> -> problems, one per line (empty when right)
+    python3 -I - "$1" <<'PY'
+import os
+import re
+import sys
+
+pub = sys.argv[1]
+p1_path = os.path.join(pub, "posts", "index.html")
+p2_path = os.path.join(pub, "posts", "page", "2", "index.html")
+if not os.path.isfile(p1_path):
+    print("missing /posts/index.html")
+    sys.exit(0)
+if not os.path.isfile(p2_path):
+    print("missing /posts/page/2/index.html")
+    sys.exit(0)
+
+def post_links(html_text):
+    return re.findall(r'<li class="l1 card[^"]*"[^>]*>.*?<a href=(?:"(/posts/[^"/]+/)"|(/posts/[^/\s>]+/))', html_text, re.S)
+
+def extract_links(html_text):
+    return [a or b for a, b in post_links(html_text)]
+
+p1 = open(p1_path, encoding="utf-8").read()
+p2 = open(p2_path, encoding="utf-8").read()
+
+if not re.search(r'<nav class="?pagination"? aria-label="Posts pagination">', p1):
+    print("page 1 missing accessible pagination nav")
+if not re.search(r'href="?/posts/page/2/"?[^>]*rel="?next"?|rel="?next"?[^>]*href="?/posts/page/2/"?', p1):
+    print("page 1 missing rel=next link to /posts/page/2/")
+if re.search(r'rel="?prev"?', p1):
+    print("page 1 should not have rel=prev")
+if not re.search(r'aria-current="?page"?', p1):
+    print("page 1 missing aria-current=page")
+
+if not re.search(r'<nav class="?pagination"? aria-label="Posts pagination">', p2):
+    print("page 2 missing accessible pagination nav")
+if not re.search(r'href="?/posts/"?[^>]*rel="?prev"?|rel="?prev"?[^>]*href="?/posts/"?', p2):
+    print("page 2 missing rel=prev link to /posts/")
+if not re.search(r'<title>[^<]*\(Page 2 of \d+\) \| ChiefGyk3D</title>', p2):
+    print("page 2 missing unique paginated title")
+if not re.search(r'<meta name="?description"? content="[^"]*\(Page 2 of \d+\.\)"', p2):
+    print("page 2 missing unique paginated description")
+if not re.search(r'<link rel="?canonical"? href="?https://[^"\s>]+/posts/page/2/"?', p2):
+    print("page 2 canonical does not point to /posts/page/2/")
+
+# Collect all paginated pages and verify counts, zero duplicates, and full coverage.
+page_files = [p1_path]
+n = 2
+while True:
+    cand = os.path.join(pub, "posts", "page", str(n), "index.html")
+    if not os.path.isfile(cand):
+        break
+    page_files.append(cand)
+    n += 1
+
+seen = []
+for idx, pf in enumerate(page_files, 1):
+    links = extract_links(open(pf, encoding="utf-8").read())
+    if not links or len(links) > 10:
+        print(f"page {idx} has {len(links)} post(s), expected 1..10")
+    seen.extend(links)
+
+if len(seen) != len(set(seen)):
+    print("duplicate post link across paginated pages")
+
+disk_posts = set()
+posts_dir = os.path.join(pub, "posts")
+for name in os.listdir(posts_dir):
+    if name == "page":
+        continue
+    idx_file = os.path.join(posts_dir, name, "index.html")
+    if os.path.isfile(idx_file):
+        text = open(idx_file, encoding="utf-8").read()
+        if not re.search(r'http-equiv="?refresh"?', text, re.I):
+            disk_posts.add(f"/posts/{name}/")
+
+if set(seen) != disk_posts:
+    print(f"paginated post set ({len(seen)}) != published posts ({len(disk_posts)})")
+
+# Journal must stay unpaginated.
+journal_idx = os.path.join(pub, "journal", "index.html")
+if os.path.isfile(journal_idx):
+    jhtml = open(journal_idx, encoding="utf-8").read()
+    if "class=pagination" in jhtml or 'class="pagination"' in jhtml:
+        print("/journal/ should not be paginated")
+if os.path.isdir(os.path.join(pub, "journal", "page")):
+    print("/journal/page/ should not exist")
+
+# _redirects must carry /posts/page/1 rules.
+red = open(os.path.join(pub, "_redirects"), encoding="utf-8").read()
+for rule in ("/posts/page/1 /posts/ 301", "/posts/page/1/ /posts/ 301"):
+    if rule not in red:
+        print(f"_redirects missing {rule}")
+
+# Sitemap and Search contain every published post; posts/index.xml RSS keeps all 20 newest (not truncated to 10).
+sm = open(os.path.join(pub, "sitemap.xml"), encoding="utf-8").read()
+posts_rss = open(os.path.join(pub, "posts", "index.xml"), encoding="utf-8").read()
+srch = open(os.path.join(pub, "search", "index.html"), encoding="utf-8").read()
+for rel in sorted(disk_posts):
+    if rel not in sm:
+        print(f"sitemap.xml missing {rel}")
+    if rel not in srch:
+        print(f"search/index.html missing {rel}")
+for rel in seen[:20]:
+    if rel not in posts_rss:
+        print(f"posts/index.xml RSS missing {rel}")
+PY
+}
+if [[ -z "$(pagination_check "$pub")" ]]; then
+    pass "posts pagination: 10 per page, accessible nav, unique meta, full RSS/sitemap/search coverage, journal unpaginated"
+else
+    fail "posts pagination: $(pagination_check "$pub")"
+fi
+
 if [[ $failures -gt 0 ]]; then
     echo "$failures check(s) failed"
     exit 1

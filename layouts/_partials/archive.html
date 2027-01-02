@@ -13,7 +13,12 @@
   {{- if and (eq $p.Section "posts") (eq $p.Kind "section") }}{{ " " }}<a href="{{ "/search/" | relURL }}">Search and browse by tag</a>{{ end }}
   {{- if eq $p.Kind "term" }}<a href="{{ "/posts/" | relURL }}">All posts</a>{{ end }}
 </p>
-{{- range $p.Pages.GroupByDate "2006" "desc" }}
+{{- $pag := $p.Scratch.Get "postsPager" -}}
+{{- $entries := $p.Pages -}}
+{{- with $pag -}}
+  {{- $entries = .Pages -}}
+{{- end -}}
+{{- range $entries.GroupByDate "2006" "desc" }}
 <section class="archive-group">
   <h2 class="archive-year hud-heading">{{ .Key }}</h2>
   <ul class="post-list cards">
@@ -35,3 +40,28 @@
 {{- else }}
 <p>Nothing here yet.</p>
 {{- end }}
+{{- if $pag }}{{- if gt $pag.TotalPages 1 }}
+<nav class="pagination" aria-label="Posts pagination">
+  <div class="pagination-prev">
+    {{- if $pag.HasPrev }}
+    <a class="btn btn-ghost{{ partial "btn-frame.html" (dict "kind" "ghost") }}" href="{{ $pag.Prev.URL }}" rel="prev">Newer posts</a>
+    {{- end }}
+  </div>
+  <ol class="pagination-pages">
+    {{- range $pag.Pagers }}
+    <li>
+      {{- if eq . $pag }}
+      <span class="pagination-current" aria-current="page">{{ .PageNumber }}</span>
+      {{- else }}
+      <a class="pagination-link" href="{{ .URL }}" aria-label="Page {{ .PageNumber }}">{{ .PageNumber }}</a>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ol>
+  <div class="pagination-next">
+    {{- if $pag.HasNext }}
+    <a class="btn btn-ghost{{ partial "btn-frame.html" (dict "kind" "ghost") }}" href="{{ $pag.Next.URL }}" rel="next">Older posts</a>
+    {{- end }}
+  </div>
+</nav>
+{{- end }}{{- end }}

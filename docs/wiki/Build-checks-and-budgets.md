@@ -81,7 +81,7 @@ counts. To change a limit, edit `LIMITS` in the script and the table in
 | `html-size` | 17 KB gzip per page |
 | `image-size` | 120 KB per image an `<img>` loads |
 | `image-file-size` | 300 KB per image file anywhere in the build |
-| `page-total` | 150 KB cold transfer per page; 256 KB for `/posts/index.html` because every post adds a card and thumbnails to that one index page, pending pagination tracked in a follow-up issue |
+| `page-total` | 150 KB cold transfer per page (including `/posts/index.html`, paginated at 10 posts per page) |
 | `post-no-images` | 128 KB for a post page without its body images |
 
 Details, the fixed weight every post pays and the history of each limit are in
